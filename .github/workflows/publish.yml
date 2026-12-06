@@ -1,0 +1,104 @@
+# Freigabe: Siccora Studio setzt das Label "approve" an einer bestandenen Einreichung.
+# Dann wird die Datei noch einmal geladen und vollstaendig geprueft (ohne Probelauf - hier liegt der
+# Schluessel, also wird kein fremder Code ausgefuehrt). Sie muss genau die Datei sein, die die automatische
+# Pruefung im Formular bestaetigt hat (gleiche Pruefsumme). Danach: Kopie als Release in diesem Repo
+# (Entwickler koennen die Datei nachtraeglich nicht mehr austauschen), Eintrag in die Liste, Liste signieren.
+name: Publish plugin
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.label.name == 'approve' && github.event.sender.login == github.repository_owner && contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: catalog
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install --quiet requests
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav > /dev/null
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet || true
+      - name: Check again
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+        run: python checker/check_submission.py --issue-env --catalog catalog-src.json --out result
+      - name: Same file as approved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          # Pruefsumme aus der letzten Antwort der automatischen Pruefung
+          gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("All automatic checks passed"))] | last | .body' > approved.txt
+          python3 - <<'PY'
+          import json, re, sys
+          want = re.search(r"SHA-256:\*\* `([0-9a-f]{64})`", open("approved.txt").read())
+          got = json.load(open("result/result.json"))["sha256"]
+          if not want or want.group(1) != got:
+              sys.exit("The file changed after the automatic check - not published.")
+          PY
+      - name: Release copy and catalog entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+          SICCORA_CATALOG_KEY: ${{ secrets.SICCORA_CATALOG_KEY }}
+        run: |
+          ID=$(python3 -c "import json; print(json.load(open('result/result.json'))['manifest']['id'])")
+          VER=$(python3 -c "import json; print(json.load(open('result/result.json'))['manifest']['version'])")
+          [[ "$ID" =~ ^[a-z0-9][a-z0-9-]{2,40}$ && "$VER" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ ]] || exit 1
+          TAG="$ID-v$VER"
+          FILE="$ID-$VER.scplugin"
+          cp result/plugin.scplugin "$FILE"
+          gh release create "$TAG" "$FILE" --repo "$REPO" --title "$ID $VER" --notes "Submitted by @$SUBMITTER"
+          python checker/catalog_tool.py add "$FILE" "https://github.com/$REPO/releases/download/$TAG/$FILE" catalog-src.json "$SUBMITTER"
+          python checker/catalog_tool.py sign catalog-src.json catalog.json
+          rm "$FILE"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog-src.json catalog.json
+          git commit -m "Catalog: $TAG"
+          git push
+      - name: Close submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "### 🎉 Published
+
+          The plugin is now in the catalog (**$TAG**). Launchers pick up the new list within an hour."
+          gh issue close "$ISSUE" --repo "$REPO"
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "### ⚠️ Not published
+
+          Publishing stopped – see the workflow log. Nothing was changed in the catalog." || true
+          gh issue edit "$ISSUE" --repo "$REPO" --remove-label approve || true

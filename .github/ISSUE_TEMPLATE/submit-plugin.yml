@@ -1,0 +1,31 @@
+name: Submit a plugin
+description: Add your plugin (or a new version of it) to the Siccora Launcher catalog.
+title: "Plugin: "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Create your `.scplugin` file in the launcher (**Settings → Plugins → developer mode → Create plugin file …**),
+        attach it to a **public GitHub release** of your plugin repository and paste the download link below.
+        The automatic check runs within a few minutes and answers here.
+  - type: input
+    id: url
+    attributes:
+      label: Download link
+      description: "Link to the .scplugin file in your GitHub release"
+      placeholder: https://github.com/you/your-plugin/releases/download/v1.0.0/your-plugin-1.0.0.scplugin
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What does your plugin do?
+      description: A few words for the reviewer (optional).
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Confirmation
+      options:
+        - label: I wrote this plugin or have the right to publish it, and it does not collect data without telling users.
+          required: true

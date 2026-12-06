@@ -1,0 +1,39 @@
+# Liste neu signieren, wenn Siccora Studio catalog-src.json von Hand aendert (Plugin entfernen,
+# "von Siccora geprueft" eintragen). Nur der Repo-Inhaber; ungueltige Eintraege -> nichts wird signiert.
+name: Sign catalog
+
+on:
+  push:
+    branches: [main]
+    paths: [catalog-src.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    environment: catalog
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests
+      - name: Sign
+        env:
+          SICCORA_CATALOG_KEY: ${{ secrets.SICCORA_CATALOG_KEY }}
+        run: python checker/catalog_tool.py sign catalog-src.json catalog.json
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git diff --cached --quiet || (git commit -m "Catalog signed" && git push)

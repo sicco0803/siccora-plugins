@@ -1,0 +1,77 @@
+# Automatische Pruefung jeder Einreichung. Laeuft OHNE Schluessel und ohne Schreibrechte am Repo:
+# Der Job "check" fuehrt beim Probelauf fremden Code aus (im Browser ohne Netz) - er bekommt deshalb nichts,
+# was sich missbrauchen liesse. Nur der Job "report" darf ins Formular schreiben, und der fasst das Plugin nie an.
+name: Check plugin
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install --quiet requests playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav > /dev/null
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet || true
+      - name: Check
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+        run: python checker/check_submission.py --issue-env --trial --catalog catalog-src.json --out result || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: |
+            result/result.json
+            result/comment.md
+          retention-days: 7
+
+  report:
+    needs: check
+    if: always() && needs.check.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: result
+          path: result
+        continue-on-error: true
+      - name: Answer in the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          if [ ! -f result/comment.md ]; then
+            printf '### ⚠️ The check could not run\n\nPlease try again later by editing this issue.\n' > result/comment.md
+            echo '{"ok": false}' > result/result.json
+          fi
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file result/comment.md
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('result/result.json')).get('ok') else 1)"; then
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label check-passed --remove-label check-failed || true
+          else
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label check-failed --remove-label check-passed || true
+          fi
