@@ -191,7 +191,7 @@ def comment(res):
     if p.get("folder"):
         rights.append(f"{'read and write' if p['folder']['access'] == 'readwrite' else 'read'} files in a folder the user picks ({', '.join(p['folder']['types'])})")
     lines = [f"### ✅ All automatic checks passed\n",
-             f"**{_safe(m['name'])}** {_safe(m['version'])} by {_safe(m['author'])} · `{m['id']}` · {round(res['size'] / 1024)} KB"
+             f"**{_safe(m['name'])}** {_safe(m['version'])} by {_safe(m['author'])} · `{m['id']}` · {max(1, round(res['size'] / 1024))} KB"
              + (f" · update from {_safe(res['update'])}" if res.get("update") else ""),
              "", "**Permissions:** " + ("; ".join(_safe(r) for r in rights) or "none"),
              f"**Virus scan:** {'clean (ClamAV)' if res.get('clamav') == 'clean' else 'not available'}",
