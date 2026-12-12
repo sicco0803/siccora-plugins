@@ -26,7 +26,7 @@ updates for it.
 
 The exact file that passed the check is copied into this repository's releases, so it cannot be swapped later.
 Badges in the launcher: **Automatically checked** – passed all of the above; **Reviewed by Siccora** – also
-looked at by Siccora Studio.
+looked at by Siccora Studio; **Official** – developed and signed by Siccora Studio.
 
 No automatic check can prove that code is harmless. In the launcher every plugin also runs isolated and may only
 do what the user confirms when installing it.

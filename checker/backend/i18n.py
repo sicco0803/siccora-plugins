@@ -178,6 +178,8 @@ EN = {
     "Dieser Ordner passt nicht zu {title}. Bitte den Hauptordner der Installation wählen.": "This folder does not match {title}. Please choose the main folder of the installation.",
     "Diese Installation ist schon im Launcher.": "This installation is already in the launcher.",
     "Bitte den Hauptordner der Installation wählen, nicht das ganze Laufwerk.": "Please choose the main folder of the installation, not the whole drive.",
+    "Im selben Ordner liegt auch {title}. Damit beides heil bleibt, geht das nur über den Epic Launcher.": "{title} is in the same folder. To keep both intact, this only works in the Epic Launcher.",
+    "plugin.json: „i18n“ ist ungültig.": "plugin.json: “i18n” is invalid.",
     "Dieser Ordner gehört schon zu {title}.": "This folder already belongs to {title}.",
     "Fertig – Versionsstand aktualisiert, es musste nichts geladen werden.": "Done – version updated, nothing had to be downloaded.",
     "Bitte zuerst den Unreal Editor schließen.": "Please close the Unreal Editor first.",
@@ -189,6 +191,8 @@ EN = {
     "Bitte zuerst das Spiel installieren.": "Please install the game first.",
     "Großes Paket – bereite Download speichersparend vor …": "Large package – preparing a memory-saving download …",
     "Zu wenig Arbeitsspeicher für dieses Paket. Bitte andere Programme schließen oder weniger optionale Komponenten wählen.": "Not enough memory for this package. Please close other programs or choose fewer optional components.",
+    "Download wurde unterbrochen – setze automatisch fort …": "Download was interrupted – resuming automatically …",
+    "Der Download wurde mehrmals unerwartet unterbrochen.": "The download was unexpectedly interrupted several times.",
     "Siccora Plugin": "Siccora Plugin",
     "Plugins sind ausgeschaltet.": "Plugins are turned off.",
     "Der Entwicklermodus ist ausgeschaltet.": "Developer mode is turned off.",
@@ -286,6 +290,14 @@ EN = {
     "Dieses Plugin wurde von Siccora Studio gesperrt: {reason}": "This plugin was blocked by Siccora Studio: {reason}",
     "Entfernt – aber {n} Dateien ließen sich nicht löschen (vielleicht von einem anderen Programm geöffnet). Bitte den Ordner von Hand löschen: {path}": "Removed – but {n} files could not be deleted (maybe opened by another program). Please delete the folder manually: {path}",
     "Spiele laufen unter Linux über Proton oder Wine. Bitte zuerst in den Einstellungen unter „Spiele starten mit“ eine Version wählen.": "On Linux, games run through Proton or Wine. Please choose a version under “Start games with” in the settings first.",
+    "DevKits laufen unter Linux über Proton oder Wine. Bitte zuerst in den Einstellungen unter „DevKits starten mit“ eine Version wählen.": "On Linux, DevKits run through Proton or Wine. Please choose a version under “Start DevKits with” in the settings first.",
+    "Proton-GE wird gerade schon geladen.": "Proton-GE is already being downloaded.",
+    "Die neueste Proton-GE-Version ist schon installiert.": "The latest Proton-GE version is already installed.",
+    "Die Datei ist ungewöhnlich groß – Download abgebrochen.": "The file is unusually large – download cancelled.",
+    "Die Datei stimmt nicht mit der Prüfsumme von GitHub überein – sie wurde verworfen.": "The file does not match the checksum from GitHub – it was discarded.",
+    "Das Paket enthält kein Proton – es wurde verworfen.": "The package does not contain Proton – it was discarded.",
+    "Proton-GE konnte nicht geladen werden: {msg}": "Proton-GE could not be downloaded: {msg}",
+    "Nur unter Linux.": "Linux only.",
     "Diese Proton- oder Wine-Version wurde nicht gefunden.": "This Proton or Wine version was not found.",
     "In diesem Ordner liegt keine Unreal Engine für Linux (Engine/Binaries/Linux/UnrealEditor fehlt).": "This folder doesn't contain Unreal Engine for Linux (Engine/Binaries/Linux/UnrealEditor is missing).",
     "Engine nicht gefunden.": "Engine not found.",
@@ -339,12 +351,26 @@ EN = {
     "Der Download wurde umgeleitet und abgebrochen.": "The download was redirected and stopped.",
     "Die heruntergeladene Datei passt nicht zur Plugin-Liste.": "The downloaded file doesn’t match the plugin list.",
     "Das Plugin konnte nicht geladen werden. Besteht eine Internetverbindung?": "The plugin couldn’t be downloaded. Are you connected to the internet?",
+    "Der Plugin-Katalog ist aus Sicherheitsgründen abgeschaltet.": "The plugin catalog has been switched off for security reasons.",
+    "Die Sicherheit des Katalogs konnte nicht geprüft werden. Besteht eine Internetverbindung?": "The catalog’s security couldn’t be checked. Are you connected to the internet?",
     "Dieses Plugin ist nicht mehr im Katalog.": "This plugin is no longer in the catalog.",
+    "Fab-Plugin": "Fab plugin",
+    "Für diese Engine gibt es bei Epic kein Fab-Plugin.": "Epic has no Fab plugin for this engine.",
+    "Das Fab-Plugin ist bereits aktuell.": "The Fab plugin is already up to date.",
+    "Für diese Engine läuft gerade ein anderer Auftrag – bitte warten, bis er fertig ist.": "Another task for this engine is still open – please wait until it is finished.",
+    "Ersetze das Plugin …": "Replacing the plugin …",
+    "Der Download passt nicht zu dieser Engine – es wurde nichts verändert.": "The download does not match this engine – nothing was changed.",
+    "Das Plugin ließ sich nicht ersetzen. Bitte schließe den Unreal Editor und klicke auf „Erneut versuchen“.": "The plugin could not be replaced. Please close the Unreal Editor and click “Try again”.",
 }
 
 LANGUAGES = ("de", "en", "fr", "es", "it", "pl", "pt", "nl")
 _LANGS = {"fr": lang_fr.TEXTS, "es": lang_es.TEXTS, "it": lang_it.TEXTS, "pl": lang_pl.TEXTS, "pt": lang_pt.TEXTS,
           "nl": lang_nl.TEXTS}
+
+
+def lang():
+    """Aktuelle Sprache des Launchers ("de", "en" ...)."""
+    return _lang
 
 
 def set_lang(lang):
@@ -358,7 +384,7 @@ def _text(key):
     return _LANGS.get(_lang, {}).get(key) or EN.get(key) or key  # Fehlendes: Englisch
 
 
-def tr(key, **kw):
+def tr(key, /, **kw):
     text = _text(key)
     if not kw:
         return text

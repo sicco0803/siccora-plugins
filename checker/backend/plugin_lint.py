@@ -110,7 +110,7 @@ def lint(base, files, network):
             warnings.append(tr("{file}: nutzt WebAssembly (vorkompilierten Code, der sich nicht lesen lässt).", file=rel))
         for host in _URL.findall(text):
             h = host.lower().rstrip(".")
-            if h not in allowed and h not in _HARMLESS_HOSTS and not h.endswith(".w3.org"):
+            if h not in allowed and not any(a.startswith("*.") and h.endswith(a[1:]) for a in allowed) and h not in _HARMLESS_HOSTS and not h.endswith(".w3.org"):
                 foreign.add(h)
     if foreign:
         shown = sorted(foreign)[:MAX_HOSTS_SHOWN]

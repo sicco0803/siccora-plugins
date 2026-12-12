@@ -28,6 +28,7 @@ import threading
 import time
 import zipfile
 
+from . import i18n
 from .epic import DATA_DIR, read_json, write_json
 from .i18n import tr
 
@@ -100,7 +101,7 @@ def validate_manifest(m, launcher_version=None, official=False):
     if not isinstance(m, dict):
         raise PluginError(tr("plugin.json ist kein gültiges Objekt."))
     known = {"id", "name", "version", "author", "description", "minLauncher", "entry", "icon", "permissions",
-             "homepage"}
+             "homepage", "i18n"}
     extra = set(m) - known
     if extra:
         raise PluginError(tr("plugin.json enthält unbekannte Felder: {list}", list=", ".join(sorted(extra))))
@@ -132,12 +133,86 @@ def validate_manifest(m, launcher_version=None, official=False):
         if launcher_version and _ver_tuple3(launcher_version) < _ver_tuple3(mv):
             raise PluginError(tr("Dieses Plugin braucht mindestens Launcher-Version {v}.", v=mv))
     out["permissions"] = _validate_permissions(m.get("permissions") or {}, official)
+    out["i18n"] = _validate_i18n(m.get("i18n"), out["permissions"])
+    return out
+
+
+def _validate_i18n(tr_, perms):
+    """Uebersetzte Texte aus plugin.json: {"de": {"name", "description", "does", "labels": {Token: Text}}}.
+    Nur Texte - Rechte, Adressen und alles andere stehen genau einmal im Steckbrief."""
+    if tr_ is None:
+        return {}
+    bad = PluginError(tr("plugin.json: „i18n“ ist ungültig."))
+    if not isinstance(tr_, dict) or not all(isinstance(v, dict) for v in tr_.values()) or set(tr_) - set(i18n.LANGUAGES):
+        raise bad
+    names = {s["name"] for s in perms["secrets"]}
+    out = {}
+    for lang, texts in tr_.items():
+        if set(texts) - {"name", "description", "does", "labels"} or ("does" in texts and not perms["native"]):
+            raise bad
+        try:
+            row = {k: _text(texts, k, n) for k, n in (("name", 60), ("description", 300), ("does", 200)) if k in texts}
+            labels = texts.get("labels", {})
+            if not isinstance(labels, dict) or set(labels) - names:
+                raise bad
+            if labels:
+                row["labels"] = {k: _text(labels, k, 60) for k in labels}
+        except PluginError:
+            raise bad from None
+        if row:
+            out[lang] = row
+    return out
+
+
+def localized(e):
+    """Steckbrief (oder Registry-/Katalog-Eintrag) mit den Texten in der Sprache des Launchers - nur zum Anzeigen."""
+    texts = (e.get("i18n") or {}).get(i18n.lang()) or {}
+    out = {k: v for k, v in e.items() if k != "i18n"}
+    out.update({k: texts[k] for k in ("name", "description") if k in texts})
+    perms = dict(e.get("permissions") or {})
+    if "does" in texts and perms.get("native"):
+        perms["native"] = {**perms["native"], "does": texts["does"]}
+    labels = texts.get("labels") or {}
+    if labels and perms.get("secrets"):
+        perms["secrets"] = [{**s, "label": labels.get(s["name"], s["label"])} for s in perms["secrets"]]
+    if perms:
+        out["permissions"] = perms
     return out
 
 
 def _ver_tuple3(v):
     parts = [int(x) for x in re.findall(r"\d+", v)][:4]
     return tuple(parts + [0] * (4 - len(parts)))
+
+
+# Darunter kann jeder eine eigene Adresse bekommen - "*." davor gaebe praktisch das ganze Internet frei
+_SHARED_HOSTS = {"github.io", "githubusercontent.com", "gitlab.io", "pages.dev", "workers.dev", "vercel.app", "netlify.app",
+                 "herokuapp.com", "web.app", "firebaseapp.com", "appspot.com", "run.app", "amazonaws.com", "cloudfront.net",
+                 "azurewebsites.net", "azureedge.net", "windows.net", "ngrok.io", "ngrok.app", "ngrok-free.app", "trycloudflare.com",
+                 "onrender.com", "fly.dev", "glitch.me", "repl.co", "replit.app", "surge.sh", "blogspot.com", "duckdns.org",
+                 "r2.dev", "deno.dev", "nip.io", "sslip.io", "googleapis.com", "digitaloceanspaces.com"}
+
+
+def _host_ok(h):
+    """Adresse fuer "network": example.com oder *.example.com (alle Unteradressen)."""
+    base = h[2:] if h.startswith("*.") else h
+    if not _HOST.match(base) or base.startswith("localhost") or base.startswith("127."):
+        return False
+    if h.startswith("*."):
+        labels = base.split(".")
+        # co.uk, com.br ... sind keine Anbieter, sondern Laender-Endungen
+        if len(labels) == 2 and len(labels[1]) == 2 and labels[0] in ("co", "com", "net", "org", "gov", "edu", "ac", "or", "ne", "gob", "nom"):
+            return False
+        if any(base == s or base.endswith("." + s) for s in _SHARED_HOSTS):
+            return False
+    return True
+
+
+def host_rule(host, network):
+    """Welche angemeldete Adresse erlaubt diesen Host? "exact", "wild" oder None."""
+    if host in network:
+        return None if host.startswith("*") else "exact"
+    return "wild" if any(n.startswith("*.") and host.endswith(n[1:]) and _HOST.match(host) for n in network) else None
 
 
 def _validate_permissions(p, official=False):
@@ -152,13 +227,18 @@ def _validate_permissions(p, official=False):
         # Programmteil mit vollen Rechten - nur fuer Plugins, die Siccora Studio signiert hat
         if not official:
             raise PluginError(tr("Dieses Plugin will Programme auf deinem PC ausführen. Das dürfen nur offizielle, von Siccora Studio signierte Plugins."))
-        if not isinstance(nat, dict) or set(nat) - {"module", "does"}:
+        if not isinstance(nat, dict) or set(nat) - {"module", "does", "dock"}:
             raise PluginError(tr("plugin.json: „native“ braucht „module“ und „does“."))
         mod = _clean_rel(nat.get("module"))
         does = nat.get("does")
         if not mod or not mod.endswith(".py") or not isinstance(does, str) or not does.strip() or len(does) > 200:
             raise PluginError(tr("plugin.json: „native“ braucht „module“ und „does“."))
         out["native"] = {"module": mod, "does": does.strip()}
+        if nat.get("dock") is not None:  # kleine Leiste am unteren Rand, bleibt beim Seitenwechsel (z. B. Miniplayer)
+            dock = _clean_rel(nat["dock"])
+            if not dock or not dock.lower().endswith((".html", ".htm")):
+                raise PluginError(tr("plugin.json: „{key}“ ist ungültig.", key="dock"))
+            out["native"]["dock"] = dock
     fol = p.get("folder")
     if fol is not None:
         if not isinstance(fol, dict) or set(fol) - {"access", "types"} or fol.get("access") not in ("read", "readwrite"):
@@ -178,7 +258,7 @@ def _validate_permissions(p, official=False):
     if not isinstance(net, list) or len(net) > 10:
         raise PluginError(tr("plugin.json: „network“ muss eine Liste mit höchstens 10 Adressen sein."))
     for h in net:
-        if not isinstance(h, str) or not _HOST.match(h.lower()) or h.lower().startswith(("localhost", "127.")):
+        if not isinstance(h, str) or not _host_ok(h.lower()):
             raise PluginError(tr("plugin.json: Ungültige Adresse in „network“: {host}", host=str(h)[:80]))
         if h.lower() not in out["network"]:
             out["network"].append(h.lower())
@@ -195,7 +275,7 @@ def _validate_permissions(p, official=False):
         names.add(name)
         domains = s.get("domains")
         if not isinstance(domains, list) or not domains or any(
-                not isinstance(d, str) or d.lower() not in out["network"] for d in domains):
+                not isinstance(d, str) or d.startswith("*") or d.lower() not in out["network"] for d in domains):
             raise PluginError(tr("plugin.json: „{name}“ darf nur an Adressen aus „network“ gesendet werden.", name=name))
         header = s.get("header", "Authorization")
         fmt = s.get("format", "Bearer {value}")
@@ -573,7 +653,7 @@ def install(token, launcher_version):
         reg["plugins"][m["id"]] = {
             "name": m["name"], "version": m["version"], "author": m["author"], "description": m["description"],
             "homepage": m["homepage"], "entry": m["entry"], "icon": m["icon"], "permissions": m["permissions"],
-            "source": "package", "tier": m["tier"], "review": review, "enabled": prev.get("enabled", True) if prev else True,
+            "i18n": m["i18n"], "source": "package", "tier": m["tier"], "review": review, "enabled": prev.get("enabled", True) if prev else True,
             "hash": _hash_dir(dest), "installed": int(time.time())}
         _save_registry(reg)
     # Tokens, die die neue Version nicht mehr anfragt, entfernen
@@ -597,7 +677,7 @@ def add_dev(folder, launcher_version):
         reg["plugins"][m["id"]] = {
             "name": m["name"], "version": m["version"], "author": m["author"], "description": m["description"],
             "homepage": m["homepage"], "entry": m["entry"], "icon": m["icon"], "permissions": m["permissions"],
-            "source": "dev", "tier": "dev", "devPath": folder, "enabled": True, "installed": int(time.time())}
+            "i18n": m["i18n"], "source": "dev", "tier": "dev", "devPath": folder, "enabled": True, "installed": int(time.time())}
         _save_registry(reg)
     return m
 
@@ -652,9 +732,9 @@ def listing(dev_mode, launcher_version):
                     m = _check_folder(e["devPath"], launcher_version, dev=True)
                     if m["id"] != pid:
                         raise PluginError(tr("Die ID im Entwicklungsordner hat sich geändert."))
-                    if m["permissions"] != e["permissions"] or m["entry"] != e["entry"]:
+                    if any(m[k] != e.get(k) for k in ("permissions", "entry", "i18n")):
                         e.update({k: m[k] for k in ("name", "version", "author", "description", "entry", "icon",
-                                                    "permissions", "homepage")})
+                                                    "permissions", "homepage", "i18n")})
                         changed = True
                 except (PluginError, OSError) as err:
                     status = "invalid"
@@ -679,7 +759,8 @@ def listing(dev_mode, launcher_version):
             if reason:
                 status = "blocked"
                 e["problem"] = reason
-        out.append({"id": pid, **{k: e.get(k) for k in ("name", "version", "author", "description", "homepage",
+        shown = localized(e)
+        out.append({"id": pid, **{k: shown.get(k) for k in ("name", "version", "author", "description", "homepage",
                                                          "entry", "icon", "permissions", "source", "tier", "enabled",
                                                          "problem", "review")},
                     "status": status, "active": bool(e.get("enabled")) and status == "ok",

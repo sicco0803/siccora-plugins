@@ -136,7 +136,7 @@ def check(url, submitter, out, catalog_src=None, do_trial=False):
         if m["tier"] == "official":
             raise Rejected("Official Siccora plugins are not submitted through this form.")
         res["manifest"] = {k: m[k] for k in ("id", "name", "version", "author", "description", "homepage",
-                                            "minLauncher", "permissions")}
+                                            "minLauncher", "permissions", "i18n")}
         res["warnings"] += m["warnings"]
         plugin_blocklist.CACHE = os.path.join(work, "blocklist.json")
         plugin_blocklist.refresh(force=True)
@@ -193,6 +193,8 @@ def comment(res):
     lines = [f"### ✅ All automatic checks passed\n",
              f"**{_safe(m['name'])}** {_safe(m['version'])} by {_safe(m['author'])} · `{m['id']}` · {max(1, round(res['size'] / 1024))} KB"
              + (f" · update from {_safe(res['update'])}" if res.get("update") else ""),
+             *[f"Text in {lang}: " + " – ".join(_safe(v) for v in (x.get("name"), x.get("description"), *x.get("labels", {}).values()) if v)
+               for lang, x in sorted((m.get("i18n") or {}).items())],
              "", "**Permissions:** " + ("; ".join(_safe(r) for r in rights) or "none"),
              f"**Virus scan:** {'clean (ClamAV)' if res.get('clamav') == 'clean' else 'not available'}",
              f"**SHA-256:** `{res['sha256']}`"]

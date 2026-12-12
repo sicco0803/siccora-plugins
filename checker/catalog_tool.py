@@ -3,11 +3,16 @@
   python catalog_tool.py keygen                                  Katalog-Schluessel erzeugen (einmalig)
   python catalog_tool.py add <datei.scplugin> <download-url> [quelle.json] [einreicher]
                                                                  Plugin pruefen und in die Liste eintragen
+  python catalog_tool.py official <datei.scplugin> <download-url> [quelle.json]
+                                                                 eigenes, signiertes Plugin eintragen (Mikes Schluessel)
   python catalog_tool.py review <id> [quelle.json]               "von Siccora geprueft" (Mikes Schluessel)
   python catalog_tool.py remove <id> [quelle.json]               Plugin aus der Liste nehmen
   python catalog_tool.py sign [quelle.json] [catalog.json]       signierte Liste fuer den Launcher schreiben
   python catalog_tool.py upload-secret <owner/repo>              Katalog-Schluessel als GitHub-Secret hinterlegen
                                                                  (Umgebung "catalog"; der Schluessel wird nie angezeigt)
+  python catalog_tool.py revoke [kennung]                        NOTFALL: gestohlenen Katalog-Schluessel sperren. Schaltet
+                                                                 den Katalog bei allen Nutzern ab - endgueltig fuer diesen
+                                                                 Schluessel (Mikes Offline-Schluessel, nur auf Mikes PC)
 
 quelle.json (Standard: catalog-src.json) ist die unsignierte Arbeitsliste. Veroeffentlicht wird nur
 catalog.json. Der Katalog-Schluessel liegt mit Windows-DPAPI verschluesselt in
@@ -21,6 +26,7 @@ import json
 import os
 import secrets
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -94,7 +100,7 @@ def add(package, url, src=SRC, submitter=""):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     entry = {k: m[k] for k in ("id", "name", "version", "author", "description", "homepage", "minLauncher",
-                               "permissions") if m[k] not in ("", None)}
+                               "permissions", "i18n") if m[k] not in ("", None, {})}
     entry.update({"url": url, "size": size, "sha256": digest, "review": "auto", "updated": int(time.time())})
     data = _load(src)
     old = next((e for e in data["plugins"] if e["id"] == m["id"]), None)
@@ -104,9 +110,19 @@ def add(package, url, src=SRC, submitter=""):
     for w in m["warnings"]:
         print("Warnung:", w)
     print(f"Eingetragen: {m['id']} {m['version']} (automatisch geprueft)")
+    return m
 
 
-def review(pid, src=SRC):
+def official(package, url, src=SRC):
+    """Plugin von Siccora Studio: das Paket muss selbst signiert sein, der Eintrag wird es auch."""
+    m = add(package, url, src, "sicco0803")  # die ID gehoert damit uns - niemand sonst kann sie einreichen
+    if m["tier"] != "official":
+        remove(m["id"], src)
+        sys.exit("Fehler: Das Paket ist nicht offiziell signiert (build_official.py).")
+    review(m["id"], src, "official")
+
+
+def review(pid, src=SRC, level="siccora"):
     if not os.path.isfile(REVIEW_KEY):
         sys.exit("Der Schluessel fuer 'von Siccora geprueft' liegt nicht auf diesem PC.")
     with open(REVIEW_KEY, "rb") as f:
@@ -115,10 +131,10 @@ def review(pid, src=SRC):
     e = next((x for x in data["plugins"] if x["id"] == pid), None)
     if not e:
         sys.exit(f"{pid} steht nicht in der Liste.")
-    sig = ed25519.sign(seed, plugin_catalog.review_message(e["id"], e["version"], e["sha256"]))
-    e.update({"review": "siccora", "reviewSig": base64.b64encode(sig).decode()})
+    sig = ed25519.sign(seed, plugin_catalog.review_message(e["id"], e["version"], e["sha256"], level))
+    e.update({"review": level, "reviewSig": base64.b64encode(sig).decode()})
     _save(src, data)
-    print(f"{pid} {e['version']}: von Siccora geprueft")
+    print(f"{pid} {e['version']}: " + ("offiziell" if level == "official" else "von Siccora geprueft"))
 
 
 def remove(pid, src=SRC):
@@ -144,9 +160,61 @@ def sign(src=SRC, out="catalog.json", seed=None):
     print(f"Signierte Liste geschrieben: {out} ({len(data['plugins'])} Plugins)")
 
 
+REVOKED_FILE = os.path.join(HERE, "..", "catalog-revoked.json")  # im Launcher-Quellordner: ueberlebt jedes Release
+
+
+def revoke(kid=None, target=None, publish=True):
+    """Katalog-Schluessel mit dem Offline-Schluessel sperren und ins oeffentliche Launcher-Repo stellen."""
+    from backend import plugin_keys
+    if not kid and len(plugin_keys.CATALOG_KEYS) == 1:
+        kid = next(iter(plugin_keys.CATALOG_KEYS))
+    if kid not in plugin_keys.CATALOG_KEYS:
+        sys.exit("Welcher Schluessel? Bekannt: " + ", ".join(plugin_keys.CATALOG_KEYS))
+    if not os.path.isfile(REVIEW_KEY):
+        sys.exit("Der Offline-Schluessel liegt nicht auf diesem PC. Zuerst: python plugin_sign.py restore <sicherung>")
+    target = target or REVOKED_FILE
+    print(f"NOTFALL: Katalog-Schluessel {kid} wird ENDGUELTIG gesperrt. Der Plugin-Katalog ist danach bei allen\n"
+          "Nutzern aus, bis ein Launcher-Update mit neuem Schluessel erscheint. Das laesst sich nicht rueckgaengig machen.")
+    if input("Zum Bestaetigen SPERREN eintippen: ").strip() != "SPERREN":
+        sys.exit("Abgebrochen, nichts geaendert.")
+    old = set()
+    if os.path.isfile(target):
+        with open(target, encoding="utf-8") as f:
+            old = plugin_catalog.parse_revoked(json.load(f))
+        if old is None:
+            sys.exit(f"Die vorhandene Sperre ist ungueltig, bitte erst ansehen: {target}")
+    with open(REVIEW_KEY, "rb") as f:
+        seed = plugins._dpapi(f.read(), False)
+    payload = json.dumps({"v": 1, "revoked": sorted(old | {kid})})
+    env = {"v": 1, "key": _kid(ed25519.public_key(seed)), "payload": payload,
+           "sig": base64.b64encode(ed25519.sign(seed, plugin_catalog.revoke_message(payload.encode()))).decode()}
+    if kid not in (plugin_catalog.parse_revoked(env) or ()):
+        sys.exit("Fehler: Der Launcher wuerde diese Sperre nicht anerkennen. Nichts geaendert.")
+    text = json.dumps(env, indent=1) + "\n"
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print(f"Sperre geschrieben: {target}")
+    if publish:
+        _publish_revoked(text)
+
+
+def _publish_revoked(text):
+    from backend.selfupdate import REPO
+    api = f"repos/{REPO}/contents/catalog-revoked.json"
+    cur = subprocess.run(["gh", "api", api, "--jq", ".sha"], capture_output=True, text=True)
+    body = {"message": "Revoke catalog key", "branch": "main", "content": base64.b64encode(text.encode()).decode(),
+            "committer": {"name": "sicco0803", "email": "7019966+sicco0803@users.noreply.github.com"}}
+    if cur.returncode == 0:
+        body["sha"] = cur.stdout.strip()
+    r = subprocess.run(["gh", "api", "-X", "PUT", api, "--input", "-", "--silent"], input=json.dumps(body), text=True)
+    if r.returncode:
+        sys.exit("FEHLER: Die Sperre ist NICHT veroeffentlicht. Bitte catalog-revoked.json von Hand ins Hauptverzeichnis\n"
+                 f"von github.com/{REPO} (main) hochladen oder den Befehl wiederholen.")
+    print("Veroeffentlicht. Launcher uebernehmen die Sperre vor der naechsten Installation aus dem Katalog.")
+
+
 def upload_secret(repo):
     """Schluessel direkt an 'gh secret set' geben - er erscheint nie auf dem Bildschirm oder in einer Datei."""
-    import subprocess
     seed = _seed()
     r = subprocess.run(["gh", "secret", "set", "SICCORA_CATALOG_KEY", "--env", "catalog", "--repo", repo],
                        input=seed.hex(), text=True)
@@ -160,8 +228,12 @@ if __name__ == "__main__":
         keygen()
     elif cmd == "add" and len(a) >= 3:
         add(a[1], a[2], *a[3:5])
+    elif cmd == "revoke":
+        revoke(*a[1:2])
     elif cmd == "upload-secret" and len(a) >= 2:
         upload_secret(a[1])
+    elif cmd == "official" and len(a) >= 3:
+        official(a[1], a[2], *a[3:4])
     elif cmd == "review" and len(a) >= 2:
         review(a[1], *a[2:3])
     elif cmd == "remove" and len(a) >= 2:
