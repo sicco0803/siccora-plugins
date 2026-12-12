@@ -52,7 +52,7 @@ def check_url(url):
                        "https://github.com/you/your-plugin/releases/download/v1.0.0/your-plugin-1.0.0.scplugin")
 
 
-def download(url, dest):
+def download(url, dest, limit=plugins.MAX_PACKAGE, limit_text=f"{plugins.MAX_PACKAGE // 1048576} MB"):
     try:
         with requests.get(url, headers={"User-Agent": "SiccoraPluginCheck"}, timeout=60, stream=True) as r:
             if not all(plugin_catalog._download_ok(h.url) for h in r.history) or not plugin_catalog._download_ok(r.url):
@@ -63,8 +63,8 @@ def download(url, dest):
             with open(dest, "wb") as f:
                 for chunk in r.iter_content(65536):
                     got += len(chunk)
-                    if got > plugins.MAX_PACKAGE:
-                        raise Rejected(f"The file is larger than {plugins.MAX_PACKAGE // 1048576} MB.")
+                    if got > limit:
+                        raise Rejected(f"The file is larger than {limit_text}.")
                     f.write(chunk)
     except requests.RequestException as e:
         raise Rejected(f"The file could not be downloaded: {type(e).__name__}") from None

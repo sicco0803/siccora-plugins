@@ -14,7 +14,8 @@ Signatur wird nie angezeigt. Datei catalog.json:
       "size": <Bytes>, "sha256": "<Pruefsumme der Datei>",
       "review": "auto" | "siccora" | "official",  Pruefstufe
       "reviewSig": "<Base64>",                  nur bei "siccora"/"official": Signatur mit Mikes Schluessel
-      "updated": <Unix-Zeit>}]}
+      "updated": <Unix-Zeit>}],
+     "designs": [...]}                          Designs, siehe design_catalog.py (gleiche Signatur, gleicher Notausschalter)
 
 Zwei Pruefstufen:
 - "automatisch geprueft": hat alle automatischen Pruefungen bestanden (Katalog-Schluessel)
@@ -146,7 +147,7 @@ def _need_keys():
 
 def _verify_envelope(env):
     """Signierte Liste pruefen. Gibt die rohen payload-Bytes zurueck oder wirft PluginError."""
-    bad = plugins.PluginError(tr("Die Plugin-Liste ist nicht korrekt signiert und wird nicht angezeigt."))
+    bad = plugins.PluginError(tr("Der Katalog ist nicht korrekt signiert und wird nicht angezeigt."))
     try:
         pub = _keys().get(env.get("key"))
         payload = env["payload"].encode("utf-8")
@@ -204,10 +205,15 @@ def _clean_entry(e, launcher_version):
     return out
 
 
-def _parse(payload, launcher_version):
+def _data(payload):
     data = json.loads(payload.decode("utf-8"))
     if not isinstance(data, dict) or data.get("v") != 1:
-        raise plugins.PluginError(tr("Die Plugin-Liste hat ein unbekanntes Format."))
+        raise plugins.PluginError(tr("Der Katalog hat ein unbekanntes Format."))
+    return data
+
+
+def _parse(payload, launcher_version):
+    data = _data(payload)
     seen, out = set(), []
     for e in (data.get("plugins") or [])[:MAX_ENTRIES]:
         c = _clean_entry(e, launcher_version)
@@ -217,14 +223,31 @@ def _parse(payload, launcher_version):
     return {"generated": data.get("generated") if isinstance(data.get("generated"), int) else 0, "plugins": out}
 
 
-def _cached(launcher_version):
+def cached_payload():
+    """Payload der zuletzt geladenen Liste - Signatur jedes Mal neu geprueft. None = keine (gueltige)."""
     env = read_json(CACHE, {}).get("data")
     if not env:
         return None
     try:
-        return _parse(_verify_envelope(env), launcher_version)
+        return _verify_envelope(env)
     except (plugins.PluginError, ValueError):
         return None
+
+
+def _cached(launcher_version):
+    payload = cached_payload()
+    try:
+        return _parse(payload, launcher_version) if payload else None
+    except (plugins.PluginError, ValueError):
+        return None
+
+
+def need_safe():
+    """Vor jeder Installation: frisch nachsehen, ob der Katalog-Schluessel inzwischen gesperrt ist."""
+    with _lock:
+        if not _refresh_revoked():
+            raise plugins.PluginError(tr("Die Sicherheit des Katalogs konnte nicht geprüft werden. Besteht eine Internetverbindung?"))
+    _need_keys()
 
 
 def refresh(launcher_version, force=False):
@@ -250,7 +273,7 @@ def refresh(launcher_version, force=False):
             payload = _verify_envelope(env)
             fresh = _parse(payload, launcher_version)
         except ValueError:
-            raise plugins.PluginError(tr("Die Plugin-Liste ist beschädigt.")) from None
+            raise plugins.PluginError(tr("Der Katalog ist beschädigt.")) from None
         old = _cached(launcher_version)
         # Nie auf eine aeltere Liste zurueckfallen (sonst koennte jemand eine alte Liste mit
         # inzwischen entfernten Plugins wieder einspielen)
@@ -306,21 +329,18 @@ def _download(url, size, digest, dest):
                 for chunk in r.iter_content(65536):
                     got += len(chunk)
                     if got > size:
-                        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zur Plugin-Liste."))
+                        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zum Katalog."))
                     h.update(chunk)
                     f.write(chunk)
     except requests.RequestException:
-        raise plugins.PluginError(tr("Das Plugin konnte nicht geladen werden. Besteht eine Internetverbindung?")) from None
+        raise plugins.PluginError(tr("Die Datei konnte nicht geladen werden. Besteht eine Internetverbindung?")) from None
     if got != size or h.hexdigest() != digest:
-        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zur Plugin-Liste."))
+        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zum Katalog."))
 
 
 def prepare(pid, launcher_version):
     """Plugin aus dem Katalog laden und pruefen. Danach wie bei einer Datei: Bestaetigung + plugins.install."""
-    with _lock:  # immer frisch nachsehen, ob der Katalog-Schluessel inzwischen gesperrt ist
-        if not _refresh_revoked():
-            raise plugins.PluginError(tr("Die Sicherheit des Katalogs konnte nicht geprüft werden. Besteht eine Internetverbindung?"))
-    _need_keys()
+    need_safe()
     data = _cached(launcher_version)
     e = next((x for x in (data or {}).get("plugins", []) if x["id"] == pid), None)
     if not e:
@@ -341,6 +361,6 @@ def prepare(pid, launcher_version):
     if (m["id"], m["version"], m["permissions"]) != (e["id"], e["version"], e["permissions"]) \
             or (e["review"] == "official" and r["tier"] != "official"):
         plugins.discard(r["token"])
-        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zur Plugin-Liste."))
+        raise plugins.PluginError(tr("Die heruntergeladene Datei passt nicht zum Katalog."))
     plugins.remember_review(r["token"], e["review"])
     return {**r, "review": e["review"]}

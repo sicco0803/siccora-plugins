@@ -7,6 +7,12 @@
                                                                  eigenes, signiertes Plugin eintragen (Mikes Schluessel)
   python catalog_tool.py review <id> [quelle.json]               "von Siccora geprueft" (Mikes Schluessel)
   python catalog_tool.py remove <id> [quelle.json]               Plugin aus der Liste nehmen
+  python catalog_tool.py add-design <datei.scdesign> <url> <bild.jpg> <bild-url> [quelle.json] [einreicher]
+                                                                 Design pruefen und in die Liste eintragen
+  python catalog_tool.py official-design <datei.scdesign> <url> <bild.jpg> <bild-url> [quelle.json]
+                                                                 eigenes Design eintragen (Mikes Schluessel)
+  python catalog_tool.py review-design <id> [quelle.json]        "von Siccora geprueft" (Mikes Schluessel)
+  python catalog_tool.py remove-design <id> [quelle.json]        Design aus der Liste nehmen
   python catalog_tool.py sign [quelle.json] [catalog.json]       signierte Liste fuer den Launcher schreiben
   python catalog_tool.py upload-secret <owner/repo>              Katalog-Schluessel als GitHub-Secret hinterlegen
                                                                  (Umgebung "catalog"; der Schluessel wird nie angezeigt)
@@ -34,7 +40,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = HERE if os.path.isdir(os.path.join(HERE, "backend")) else os.path.join(HERE, "..", "app")
 sys.path.insert(0, APP)
-from backend import ed25519, plugin_catalog, plugins  # noqa: E402
+from backend import design_catalog, ed25519, plugin_catalog, plugins, themes  # noqa: E402
 
 KEY = os.path.join(os.path.expanduser("~"), ".siccora", "catalog-signing-key.bin")
 REVIEW_KEY = os.path.join(os.path.expanduser("~"), ".siccora", "plugin-signing-key.bin")
@@ -73,13 +79,14 @@ def keygen():
 
 def _load(src):
     if not os.path.isfile(src):
-        return {"v": 1, "plugins": []}
+        return {"v": 1, "plugins": [], "designs": []}
     with open(src, encoding="utf-8") as f:
         return json.load(f)
 
 
 def _save(src, data):
-    data["plugins"].sort(key=lambda e: e["id"])
+    for kind in ("plugins", "designs"):
+        data.setdefault(kind, []).sort(key=lambda e: e["id"])
     with open(src, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
 
@@ -122,24 +129,67 @@ def official(package, url, src=SRC):
     review(m["id"], src, "official")
 
 
-def review(pid, src=SRC, level="siccora"):
+def _file_entry(path, url):
+    if not plugin_catalog._download_ok(url):
+        sys.exit("Fehler: Download-Adresse muss https und auf GitHub sein.")
+    with open(path, "rb") as f:
+        raw = f.read()
+    return {"url": url, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def add_design(path, url, image, image_url, src=SRC, submitter=""):
+    """Design genau so pruefen wie der Launcher und den Eintrag schreiben (eine alte Version wird ersetzt)."""
+    text, err = themes._read(path)
+    if err:
+        sys.exit(f"Abgelehnt: {err}")
+    try:
+        d = themes.details(text)
+    except ValueError as e:
+        sys.exit(f"Abgelehnt: Feld {e} im Infoblock fehlt oder ist ungueltig.")
+    err = themes.check(text, d["id"])
+    if err or d["id"] in {t["id"] for t in themes.available() if not t["user"]}:
+        sys.exit(f"Abgelehnt: {err or 'Name eines mitgelieferten Designs'}")
+    with open(image, "rb") as f:
+        head = f.read(3)
+    if head != b"\xff\xd8\xff":
+        sys.exit("Abgelehnt: Das Vorschaubild ist kein JPEG.")
+    entry = {k: v for k, v in design_catalog.entry_fields(d).items() if v not in ("", {}, False)}
+    entry.update({**_file_entry(path, url), "preview": _file_entry(image, image_url), "review": "auto", "updated": int(time.time())})
+    if not design_catalog.clean_entry(entry):
+        sys.exit("Abgelehnt: Der Launcher wuerde diesen Eintrag nicht annehmen (Bild zu gross?).")
+    data = _load(src)
+    old = next((e for e in data.get("designs", []) if e["id"] == d["id"]), None)
+    entry["submitter"] = submitter or (old or {}).get("submitter", "")
+    data["designs"] = [e for e in data.get("designs", []) if e["id"] != d["id"]] + [entry]
+    _save(src, data)
+    print(f"Eingetragen: Design {d['id']} {d['version']} (automatisch geprueft)")
+    return d
+
+
+def official_design(path, url, image, image_url, src=SRC):
+    d = add_design(path, url, image, image_url, src, "sicco0803")  # die ID gehoert damit uns
+    review(d["id"], src, "official", "designs")
+
+
+def review(pid, src=SRC, level="siccora", kind="plugins"):
     if not os.path.isfile(REVIEW_KEY):
         sys.exit("Der Schluessel fuer 'von Siccora geprueft' liegt nicht auf diesem PC.")
     with open(REVIEW_KEY, "rb") as f:
         seed = plugins._dpapi(f.read(), False)
     data = _load(src)
-    e = next((x for x in data["plugins"] if x["id"] == pid), None)
+    e = next((x for x in data.get(kind, []) if x["id"] == pid), None)
     if not e:
         sys.exit(f"{pid} steht nicht in der Liste.")
-    sig = ed25519.sign(seed, plugin_catalog.review_message(e["id"], e["version"], e["sha256"], level))
+    message = design_catalog.review_message if kind == "designs" else plugin_catalog.review_message
+    sig = ed25519.sign(seed, message(e["id"], e["version"], e["sha256"], level))
     e.update({"review": level, "reviewSig": base64.b64encode(sig).decode()})
     _save(src, data)
     print(f"{pid} {e['version']}: " + ("offiziell" if level == "official" else "von Siccora geprueft"))
 
 
-def remove(pid, src=SRC):
+def remove(pid, src=SRC, kind="plugins"):
     data = _load(src)
-    data["plugins"] = [e for e in data["plugins"] if e["id"] != pid]
+    data[kind] = [e for e in data.get(kind, []) if e["id"] != pid]
     _save(src, data)
     print(f"{pid} entfernt")
 
@@ -148,16 +198,17 @@ def sign(src=SRC, out="catalog.json", seed=None):
     data = _load(src)
     # nur signieren, was der Launcher auch annimmt (schuetzt vor Tippfehlern beim Bearbeiten von Hand)
     bad = [e.get("id", "?") for e in data["plugins"] if not plugin_catalog._clean_entry(e, None)]
+    bad += ["Design " + str(e.get("id", "?")) for e in data.get("designs", []) if not design_catalog.clean_entry(e)]
     if bad:
         sys.exit("Fehler: ungueltige Eintraege, nichts signiert: " + ", ".join(map(str, bad)))
     seed = seed or _seed()
-    payload = json.dumps({"v": 1, "generated": int(time.time()), "plugins": data["plugins"]},
+    payload = json.dumps({"v": 1, "generated": int(time.time()), "plugins": data["plugins"], "designs": data.get("designs", [])},
                          ensure_ascii=False, separators=(",", ":"))
     pub = ed25519.public_key(seed)
     sig = ed25519.sign(seed, plugin_catalog.catalog_message(payload.encode("utf-8")))
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"v": 1, "key": _kid(pub), "sig": base64.b64encode(sig).decode(), "payload": payload}, f)
-    print(f"Signierte Liste geschrieben: {out} ({len(data['plugins'])} Plugins)")
+    print(f"Signierte Liste geschrieben: {out} ({len(data['plugins'])} Plugins, {len(data.get('designs', []))} Designs)")
 
 
 REVOKED_FILE = os.path.join(HERE, "..", "catalog-revoked.json")  # im Launcher-Quellordner: ueberlebt jedes Release
@@ -238,6 +289,14 @@ if __name__ == "__main__":
         review(a[1], *a[2:3])
     elif cmd == "remove" and len(a) >= 2:
         remove(a[1], *a[2:3])
+    elif cmd == "add-design" and len(a) >= 5:
+        add_design(*a[1:7])
+    elif cmd == "official-design" and len(a) >= 5:
+        official_design(*a[1:6])
+    elif cmd == "review-design" and len(a) >= 2:
+        review(a[1], *(a[2:3] or [SRC]), kind="designs")
+    elif cmd == "remove-design" and len(a) >= 2:
+        remove(a[1], *(a[2:3] or [SRC]), kind="designs")
     elif cmd == "sign":
         sign(*a[1:3])
     else:

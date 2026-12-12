@@ -1,0 +1,152 @@
+# Freigabe eines Designs: Siccora Studio setzt das Label "approve" an einer bestandenen Einreichung.
+# "pictures" zeichnet das Vorschaubild neu (Browser, kein Schluessel). "publish" laedt die Datei noch einmal, prueft sie
+# vollstaendig ohne Browser und vergleicht die Pruefsumme mit der, die im Formular bestaetigt wurde. Danach: Kopie als
+# Release in diesem Repo, Eintrag in die Liste, Liste signieren.
+name: Publish design
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  pictures:
+    if: github.event.label.name == 'approve' && github.event.sender.login == github.repository_owner && contains(github.event.issue.labels.*.name, 'design-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install tools
+        run: |
+          pip install --quiet requests
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm install --silent --no-audit --no-fund playwright@1.57.0
+          npx playwright install --with-deps chromium > /dev/null
+      - name: Draw
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+        run: PLAYWRIGHT_DIR="$RUNNER_TEMP/pw" python checker/check_design.py --issue-env --render --catalog catalog-src.json --out result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: result/preview.jpg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: catalog
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install --quiet requests
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav > /dev/null
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet || true
+      - name: Check again
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+        run: python checker/check_design.py --issue-env --catalog catalog-src.json --out result
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: preview
+      - name: Same file as approved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          # Pruefsumme aus der letzten Antwort der automatischen Pruefung
+          gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+            --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("All automatic checks passed"))] | last | .body' > approved.txt
+          python3 - <<'PY'
+          import json, re, sys
+          want = re.search(r"SHA-256:\*\* `([0-9a-f]{64})`", open("approved.txt").read())
+          got = json.load(open("result/result.json"))["sha256"]
+          if not want or want.group(1) != got:
+              sys.exit("The file changed after the automatic check - not published.")
+          PY
+      - name: Release copy and catalog entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SUBMITTER: ${{ github.event.issue.user.login }}
+          SICCORA_CATALOG_KEY: ${{ secrets.SICCORA_CATALOG_KEY }}
+        run: |
+          ID=$(python3 -c "import json; print(json.load(open('result/result.json'))['manifest']['id'])")
+          VER=$(python3 -c "import json; print(json.load(open('result/result.json'))['manifest']['version'])")
+          [[ "$ID" =~ ^[a-z0-9][a-z0-9-]{0,29}$ && "$VER" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ ]] || exit 1
+          TAG="design.$ID-v$VER"   # der Punkt kommt in Plugin-IDs nie vor, also keine Verwechslung
+          FILE="$ID-$VER.scdesign"
+          IMAGE="$ID-$VER.jpg"
+          mkdir files
+          cp result/design.scdesign "files/$FILE"
+          cp preview/preview.jpg "files/$IMAGE"
+          BASE="https://github.com/$REPO/releases/download/$TAG"
+          # erst eintragen und signieren (prueft alles), dann veroeffentlichen
+          python checker/catalog_tool.py add-design "files/$FILE" "$BASE/$FILE" "files/$IMAGE" "$BASE/$IMAGE" catalog-src.json "$SUBMITTER"
+          python checker/catalog_tool.py sign catalog-src.json catalog.json
+          gh release create "$TAG" "files/$FILE" "files/$IMAGE" --repo "$REPO" --title "Design: $ID $VER" --notes "Submitted by @$SUBMITTER"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog-src.json catalog.json
+          git commit -m "Catalog: $TAG"
+          git push
+      - name: Close submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "### 🎉 Published
+
+          The design is now in the catalog (**$TAG**). Launchers pick up the new list within an hour."
+          gh issue close "$ISSUE" --repo "$REPO"
+
+  failed:
+    needs: [pictures, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Report failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "### ⚠️ Not published
+
+          Publishing stopped – see the workflow log. Nothing was changed in the catalog." || true
+          gh issue edit "$ISSUE" --repo "$REPO" --remove-label approve || true

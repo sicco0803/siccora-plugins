@@ -1,8 +1,8 @@
-# Siccora Launcher – Plugin catalog
+# Siccora Launcher – Plugin and design catalog
 
-This repository holds the plugin catalog of the [Siccora Launcher](https://github.com/sicco0803/siccora-launcher):
+This repository holds the plugin and design catalog of the [Siccora Launcher](https://github.com/sicco0803/siccora-launcher):
 the signed list (`catalog.json`) the launcher shows under **Settings → Plugins → Discover**, and a copy of every
-published plugin file (see *Releases*).
+published file (see *Releases*).
 
 ## Submit a plugin
 
@@ -16,7 +16,18 @@ the check runs again. After the check has passed, Siccora Studio adds the plugin
 New versions are submitted the same way; only the account that first submitted a plugin ID can publish
 updates for it.
 
-## What is checked
+## Submit a design
+
+Designs come with the next version of the launcher (**Settings → Appearance → Discover**).
+
+1. Make your design. The info block needs `id`, `name`, `author` and `version`.
+2. [Open a submission](../../issues/new?template=submit-design.yml) and drag the file into it. GitHub only accepts known
+   endings, so name it `ocean.scdesign.txt`.
+
+A design can't run programs and can't load anything from the internet. The check makes sure of that, scans for viruses and
+draws pictures of the design in the launcher. Siccora Studio looks at those pictures before a design is added.
+
+## What is checked for plugins
 
 - the same checks the launcher runs on every install: file types, size limits, the manifest and permissions,
   no code loaded from the internet, no programs hidden in text
