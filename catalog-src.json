@@ -80,9 +80,9 @@
   {
    "id": "music",
    "name": "Music",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "author": "Siccora Studio",
-   "description": "YouTube Music, Spotify, Apple Music and Amazon Music in the launcher – with mini player and media keys. Windows only.",
+   "description": "YouTube Music, Spotify, Apple Music and Amazon Music in the launcher – with mini player and media keys. On Linux: YouTube Music only.",
    "permissions": {
     "network": [],
     "secrets": [],
@@ -98,17 +98,17 @@
    "i18n": {
     "de": {
      "name": "Musik",
-     "description": "YouTube Music, Spotify, Apple Music und Amazon Music im Launcher – mit Miniplayer und Mediatasten. Nur für Windows.",
+     "description": "YouTube Music, Spotify, Apple Music und Amazon Music im Launcher – mit Miniplayer und Mediatasten. Unter Linux nur YouTube Music.",
      "does": "zeigt den Webplayer deines Musikdienstes in einem eigenen Browserbereich, getrennt vom Epic-Login. Du meldest dich direkt beim Dienst an."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.0.0/music-1.0.0.scplugin",
-   "size": 15411,
-   "sha256": "299eb1807749133a93a927068717154d911a430138dcdf59b976dae18fe85337",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.1.0/music-1.1.0.scplugin",
+   "size": 19085,
+   "sha256": "dfa397377fd9f90c263b40581040138a1a36928d2fd63398a5df95150130aa5e",
    "review": "official",
-   "updated": 1797074955,
+   "updated": 1797165784,
    "submitter": "sicco0803",
-   "reviewSig": "zGeCIunYuJPP2xuSQe5rcgj5tvVs3ipytkoop6m1mu4PmMxm7+a8mk7lj3Lii2V8TmQ+yyRv1QN3LU4qlYzFCQ=="
+   "reviewSig": "EboybjCk2/XslxbvVNuD9TQuy1TS5xfBRF8KCezA1/LRgaUAluFw1RD12/Stch+Y+VrpFGhRiUBkFoChePJ9Dg=="
   },
   {
    "id": "nitrado-control",
@@ -155,5 +155,6 @@
    "submitter": "sicco0803",
    "reviewSig": "icsFqqkFU9edizbYmjBYXadU8n1PBUBDIuPf4M0C/7qptl0c9uaqIvcI/uQN1t/DI4/LxFK4xtAQQVug/peOBw=="
   }
- ]
+ ],
+ "designs": []
 }
