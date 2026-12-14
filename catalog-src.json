@@ -48,7 +48,7 @@
   {
    "id": "map-doctor",
    "name": "Map Doctor",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "author": "Siccora Studio",
    "description": "Checks ARK mod maps and mods in the DevKit: textures, creatures, references, Nanite, memory hotspots – with an easy-to-read report.",
    "homepage": "https://launcher.siccora.com",
@@ -69,13 +69,13 @@
      "does": "startet den Editor deines ARK-DevKits unsichtbar im Hintergrund, um deine Map/Mod nur lesend zu prüfen, und öffnet die Berichte"
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/map-doctor-v1.2.0/map-doctor-1.2.0.scplugin",
-   "size": 57073,
-   "sha256": "27183952ed44fb5857be42f62e6851ba7439dda9cf7c1d72fea777dbc04ee417",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/map-doctor-v1.3.0/map-doctor-1.3.0.scplugin",
+   "size": 59223,
+   "sha256": "f2dfa247dd0bea4c1fb2f13e504c6b3542d4e146dd2069fcfcbdc6ed4dd0ee51",
    "review": "official",
-   "updated": 1797074955,
+   "updated": 1797239821,
    "submitter": "sicco0803",
-   "reviewSig": "b+AnfCR+7pu9yowr+c7AkxpSK/kc80DHhtmWyPkjB0ZwR+goG1iz2zK5NafcMMBOQzm9DtPoehVIk2dOTkt7BA=="
+   "reviewSig": "kKkyNRfo1A5EkdtO+dUy+lG4KRlwj4fb1NwE8SWMv9HqbYGPrnOOzLIR+7LlwUnQG0JTx4+0pdDoHqSYgRmQCw=="
   },
   {
    "id": "music",
@@ -156,5 +156,168 @@
    "reviewSig": "icsFqqkFU9edizbYmjBYXadU8n1PBUBDIuPf4M0C/7qptl0c9uaqIvcI/uQN1t/DI4/LxFK4xtAQQVug/peOBw=="
   }
  ],
- "designs": []
+ "designs": [
+  {
+   "id": "candy-pop",
+   "name": "Candy Pop",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Bright and round: raspberry, lilac and lots of space between things.",
+   "minLauncher": "1.1.2",
+   "light": true,
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.candy-pop-v1.0.0/candy-pop-1.0.0.scdesign",
+   "size": 6217,
+   "sha256": "f33bceb63d41fc1d2155afc2c6f5eb1041262cf3a11bd36816f74b59bba7dd95",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.candy-pop-v1.0.0/candy-pop-1.0.0.jpg",
+    "size": 82739,
+    "sha256": "0ec65112c942e26f1e0f60fcde3f0130796d973bdadbe1a9b5e051824dc70e5e"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "+2TPv/nJ8salGYMEH6rOia6PvJSQ92IgO4BK0DytCbVbnnZyLVIpYb7i7WA3AgaFLwEq69s06fHjhgwHzt31Bw=="
+  },
+  {
+   "id": "docking-bay",
+   "name": "Docking Bay",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Cards that wrap around a round sign. Move the mouse over them and the bay opens up.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.docking-bay-v1.0.0/docking-bay-1.0.0.scdesign",
+   "size": 10788,
+   "sha256": "1c7047fa8eb18f13af36331b34284283de7f52f0e5e80045b9884a30b1167685",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.docking-bay-v1.0.0/docking-bay-1.0.0.jpg",
+    "size": 89832,
+    "sha256": "72a01ce5e923eb6e3a506b1d8f282279bafde722cc173132eeeea8cf74d506df"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "rVR3do21Vn9cWMVrj/Bz74QS0UO1KW6YMFgHA/0tC6v0mOG6wwoeov+6z1toNISx3t3vPykm0nRCQrd6snttBg=="
+  },
+  {
+   "id": "harbor-night",
+   "name": "Harbor Night",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Deep sea blue with warm lantern light, soft corners and a calm glow.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.harbor-night-v1.0.0/harbor-night-1.0.0.scdesign",
+   "size": 6142,
+   "sha256": "8ce11567a6fc6a56ae512e173c2ba560772cdb83798032f77b8099c29d02ba3d",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.harbor-night-v1.0.0/harbor-night-1.0.0.jpg",
+    "size": 79137,
+    "sha256": "8eb133487fc69e61c385dd53bfb102afcedb4d6c0417dd028a00965e66c9b9cb"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "wBUILG7MiXeX5f6JyoCBEa2Aby3+7ieazsgluXWumAeCJiRjy0+HY08SGDbXXJhmHpJbj07qfvqj3Vf5wJqJDw=="
+  },
+  {
+   "id": "moss-stone",
+   "name": "Moss & Stone",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Quiet grey-green with soft lichen yellow, for long evenings.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.moss-stone-v1.0.0/moss-stone-1.0.0.scdesign",
+   "size": 6368,
+   "sha256": "df4cd7d98c64570fd7e0ed586305f6dc41bb9b69056c103dd357b14caf223883",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.moss-stone-v1.0.0/moss-stone-1.0.0.jpg",
+    "size": 73924,
+    "sha256": "3bc9d05b2d8f86d16130a1e9e719d1b48f5ecbd16a8bdbf869498c0898530bd9"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "zugYRAhCVY0+JBMHKEnYORZu8pTRUBE20Xnfr1YE88AooTbHwWJkJ7Y2G8VYG71sEJuIQCA5eHJ6mDom4SMaBw=="
+  },
+  {
+   "id": "paper-trail",
+   "name": "Paper Trail",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Light design like a field notebook: warm paper, dark green ink, serif headings.",
+   "minLauncher": "1.1.2",
+   "light": true,
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.paper-trail-v1.0.0/paper-trail-1.0.0.scdesign",
+   "size": 5935,
+   "sha256": "07f7c809590f959b8bafb7af43d2cee728c91c5fb407ef2eccf52c4c01071745",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.paper-trail-v1.0.0/paper-trail-1.0.0.jpg",
+    "size": 80219,
+    "sha256": "8aff98c305d9c3b9af2840316b059ddc936929e04ed8802afbcbe8b5af1b617c"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "68i2x7jDyn3NhGAGOkJZRpkTtycbUgp3Oo1G7LsPyRxzarP0519QTd/bbe1NqzPNMH5JWxLsQUR4EeEmQuseCQ=="
+  },
+  {
+   "id": "red-line",
+   "name": "Red Line",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Race track look: asphalt grey, signal red, slanted buttons and narrow capitals.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.red-line-v1.0.0/red-line-1.0.0.scdesign",
+   "size": 7127,
+   "sha256": "d7a51a8b2f6d393b20e2a0d405d48f1c92448e0e642de19776e17c2aa1f72368",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.red-line-v1.0.0/red-line-1.0.0.jpg",
+    "size": 79413,
+    "sha256": "e6592613ecd8487dc9ae7f8de57fc0544a07a6d4e2672ca33f82a9526cc7f260"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "ZJnCDiWRlR/c46nPySZi7LmLGvfabzbKYmUUQpxgoIhaBxP+AUOFl4ZhTneCMmF4JHok4B53OYiH1Xpb8rGECQ=="
+  },
+  {
+   "id": "terminal-green",
+   "name": "Terminal Green",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Black, green and typewriter letters. Flat boxes, no movement.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.terminal-green-v1.0.0/terminal-green-1.0.0.scdesign",
+   "size": 7330,
+   "sha256": "f0d6e62d55b9c2996341e9b35aea3458135e12bbf7fc972425e510c2e4ac2771",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.terminal-green-v1.0.0/terminal-green-1.0.0.jpg",
+    "size": 75886,
+    "sha256": "ca434e5a6e0161c4c3bbcc80b79e817c1957447a863b667531909b40d44476a0"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "TnjalUEKjBZ+tnO/CrrLxl7vq60cSl62X2Mxt84CktE0Fatjrk79raNRrgKYQtT1cNAScZlQbvV5ETI+ilbgAw=="
+  },
+  {
+   "id": "ticket-booth",
+   "name": "Ticket Booth",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Fairground at night: rows like tickets, wavy edges and pulsing pink buttons.",
+   "minLauncher": "1.1.2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.ticket-booth-v1.0.0/ticket-booth-1.0.0.scdesign",
+   "size": 10257,
+   "sha256": "b7e0964700b1e203369abbff9bc6be7f56f35654b6c165b24c4a95e65feb930d",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.ticket-booth-v1.0.0/ticket-booth-1.0.0.jpg",
+    "size": 82798,
+    "sha256": "d59c9536cab0ab4b50bf534fdab737bb2965ac310a62d0fabcee9771d55ea53f"
+   },
+   "review": "official",
+   "updated": 1797239821,
+   "submitter": "sicco0803",
+   "reviewSig": "NsbvNfdM1Zu66P3Dr7WjCnAbpNkhiVXPh4heyEMLq9BgVewFuJ2pNeCu0xfjgupz9FNz0/HVKBuX5dHZvxtbBg=="
+  }
+ ]
 }
