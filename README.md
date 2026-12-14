@@ -16,16 +16,13 @@ the check runs again. After the check has passed, Siccora Studio adds the plugin
 New versions are submitted the same way; only the account that first submitted a plugin ID can publish
 updates for it.
 
-## Submit a design
+## Designs
 
-Designs come with the next version of the launcher (**Settings → Appearance → Discover**).
+Designs come with the next version of the launcher (**Settings → Appearance → Discover**), together with a form for your own ones.
+You won't need a GitHub account for that.
 
-1. Make your design. The info block needs `id`, `name`, `author` and `version`.
-2. [Open a submission](../../issues/new?template=submit-design.yml) and drag the file into it. GitHub only accepts known
-   endings, so name it `ocean.scdesign.txt`.
-
-A design can't run programs and can't load anything from the internet. The check makes sure of that, scans for viruses and
-draws pictures of the design in the launcher. Siccora Studio looks at those pictures before a design is added.
+A design can't run programs and can't load anything from the internet. The check makes sure of that and draws pictures of the
+design in the launcher. Siccora Studio looks at those pictures before a design is added.
 
 ## What is checked for plugins
 
