@@ -179,6 +179,25 @@
    "reviewSig": "+2TPv/nJ8salGYMEH6rOia6PvJSQ92IgO4BK0DytCbVbnnZyLVIpYb7i7WA3AgaFLwEq69s06fHjhgwHzt31Bw=="
   },
   {
+   "id": "dark-green",
+   "name": "Dark Green",
+   "version": "1.0.0",
+   "author": "Sicco0803",
+   "description": "Dark and green with shadowed boxes and some glow touches.",
+   "minLauncher": "1.2.0",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.dark-green-v1.0.0/dark-green-1.0.0.scdesign",
+   "size": 28990,
+   "sha256": "dca11660fe7802fafae42a653247852380dc1ceb369c2cccbc4f9849b7d4dd23",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.dark-green-v1.0.0/dark-green-1.0.0.jpg",
+    "size": 76453,
+    "sha256": "95f5aa92ec4134fe939d4e24e5645e8557186b333c65f94ad45a5b2ff324af0d"
+   },
+   "review": "auto",
+   "updated": 1797246236,
+   "submitter": "web-5fdeb3f96ca2d24584d560c48c94ac88"
+  },
+  {
    "id": "docking-bay",
    "name": "Docking Bay",
    "version": "1.0.0",
