@@ -282,6 +282,7 @@ EN = {
     "plugin.json: Dateityp „{type}“ ist für Ordnerzugriff nicht erlaubt.": "plugin.json: file type “{type}” is not allowed for folder access.",
     "Dateien": "Files",
     "Ungültige Auswahl.": "Invalid selection.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Hidden folders (e.g. .git or .vscode) can't be shared.",
     "Ungültiger Ausgabe-Ordner.": "Invalid output folder.",
     "Diese Datei ist nicht freigegeben: {name}": "This file is not shared: {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "Individually shared files may only be read.",

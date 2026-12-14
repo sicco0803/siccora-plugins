@@ -588,14 +588,33 @@ def inspect(package, launcher_version):
             "newRights": _new_rights(old["permissions"], m["permissions"]) if old else None}
 
 
+def _secret_changed(old, new):
+    """True, wenn ein Token mit der neuen Angabe anders verschickt wuerde (weitere Server, anderer Header/Aufbau)."""
+    return not old or bool(set(new["domains"]) - set(old["domains"])) or \
+        (old["header"], old["format"]) != (new["header"], new["format"])
+
+
+def _drop_stale_secrets(pid, prev, m):
+    """Vor dem Wechsel auf eine andere Fassung: gespeicherte Tokens behalten nur, wenn sie genauso wie bisher
+    verwendet werden. Sonst koennte eine neue Fassung ein altes Token an einen anderen Server schicken lassen -
+    der Nutzer gibt es dann neu ein. Wechselt der Herausgeber, gehen alle Tokens weg."""
+    old = {s["name"]: s for s in (prev.get("permissions") or {}).get("secrets", [])}
+    other_owner = prev.get("author") != m["author"] or (prev.get("tier") == "official" and m["tier"] != "official")
+    keep = set() if other_owner else {s["name"] for s in m["permissions"]["secrets"]
+                                      if not _secret_changed(old.get(s["name"]), s)}
+    store = _load_secrets(pid)
+    # auch wenn sich der Speicher gerade nicht lesen laesst (leer): bisher Angemeldetes sicher entfernen
+    if (set(store) | set(old)) - keep:
+        _save_secrets(pid, {k: v for k, v in store.items() if k in keep})
+
+
 def _new_rights(old, new):
     """Rechte, die eine neue Version zusaetzlich will (muessen erneut bestaetigt werden)."""
     out = []
     out += [f"network:{h}" for h in new["network"] if h not in old.get("network", [])]
     old_sec = {s["name"]: s for s in old.get("secrets", [])}
     for s in new["secrets"]:
-        o = old_sec.get(s["name"])
-        if not o or set(s["domains"]) - set(o["domains"]) or (o["header"], o["format"]) != (s["header"], s["format"]):
+        if _secret_changed(old_sec.get(s["name"]), s):
             out.append(f"secret:{s['name']}")
     out += [k for k in ("storage", "notify") if new[k] and not old.get(k)]
     nf, of = new.get("folder"), old.get("folder")
@@ -640,6 +659,7 @@ def install(token, launcher_version):
     review = _reviews.pop(token, None)
     with _lock:
         m = _check_folder(src, launcher_version)  # nochmal: zwischen Pruefung und Bestaetigung nichts veraendert
+        _drop_stale_secrets(m["id"], _registry()["plugins"].get(m["id"], {}), m)  # bevor die neue Fassung aktiv ist
         os.makedirs(PKG_DIR, exist_ok=True)
         dest = os.path.join(PKG_DIR, m["id"])
         old = dest + ".old"
@@ -656,11 +676,6 @@ def install(token, launcher_version):
             "i18n": m["i18n"], "source": "package", "tier": m["tier"], "review": review, "enabled": prev.get("enabled", True) if prev else True,
             "hash": _hash_dir(dest), "installed": int(time.time())}
         _save_registry(reg)
-    # Tokens, die die neue Version nicht mehr anfragt, entfernen
-    keep = {s["name"] for s in m["permissions"]["secrets"]}
-    store = _load_secrets(m["id"])
-    if set(store) - keep:
-        _save_secrets(m["id"], {k: v for k, v in store.items() if k in keep})
     return m
 
 
@@ -674,6 +689,7 @@ def add_dev(folder, launcher_version):
         old = reg["plugins"].get(m["id"])
         if old and old.get("source") != "dev":
             raise PluginError(tr("Ein installiertes Plugin mit der ID „{id}“ gibt es schon. Bitte zuerst entfernen.", id=m["id"]))
+        _drop_stale_secrets(m["id"], old or {}, m)
         reg["plugins"][m["id"]] = {
             "name": m["name"], "version": m["version"], "author": m["author"], "description": m["description"],
             "homepage": m["homepage"], "entry": m["entry"], "icon": m["icon"], "permissions": m["permissions"],
@@ -733,6 +749,7 @@ def listing(dev_mode, launcher_version):
                     if m["id"] != pid:
                         raise PluginError(tr("Die ID im Entwicklungsordner hat sich geändert."))
                     if any(m[k] != e.get(k) for k in ("permissions", "entry", "i18n")):
+                        _drop_stale_secrets(pid, e, m)
                         e.update({k: m[k] for k in ("name", "version", "author", "description", "entry", "icon",
                                                     "permissions", "homepage", "i18n")})
                         changed = True

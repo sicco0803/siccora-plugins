@@ -212,6 +212,7 @@ TEXTS = {
     "Die Zielgröße muss zwischen 1 und {max} Pixeln liegen.": "La dimensione di destinazione deve essere tra 1 e {max} pixel.",
     "Dateien": "File",
     "Ungültige Auswahl.": "Selezione non valida.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Le cartelle nascoste (ad es. .git o .vscode) non possono essere condivise.",
     "Ungültiger Ausgabe-Ordner.": "Cartella di destinazione non valida.",
     "Diese Datei ist nicht freigegeben: {name}": "Questo file non è condiviso: {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "I file condivisi singolarmente possono essere solo letti.",

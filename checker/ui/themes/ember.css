@@ -71,7 +71,7 @@
 :root[data-theme="ember"] .brand > span { color: var(--brand); text-shadow: 0 0 22px rgba(232, 160, 48, .35); }
 
 :root[data-theme="ember"] .nav {
-  position: relative; margin: 1px 34px 1px 0; padding: 9px 20px 9px 22px; border-left: 0;
+  position: relative; margin: 1px 20px 1px 0; padding: 9px 10px 9px 22px; border-left: 0;
   letter-spacing: .14em; color: var(--muted); transition: color .2s, transform .3s var(--ease);
 }
 /* A small amber notch slides in on hover */

@@ -212,6 +212,7 @@ TEXTS = {
     "Die Zielgröße muss zwischen 1 und {max} Pixeln liegen.": "O tamanho de destino deve estar entre 1 e {max} píxeis.",
     "Dateien": "Ficheiros",
     "Ungültige Auswahl.": "Seleção inválida.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Pastas ocultas (p. ex. .git ou .vscode) não podem ser compartilhadas.",
     "Ungültiger Ausgabe-Ordner.": "Pasta de saída inválida.",
     "Diese Datei ist nicht freigegeben: {name}": "Este ficheiro não está partilhado: {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "Ficheiros partilhados individualmente só podem ser lidos.",

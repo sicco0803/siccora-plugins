@@ -62,6 +62,18 @@ function themeColors(x) {
   }
   return out;
 }
+const themeStyle = (x) => Object.entries(themeColors(x)).map(([k, val]) => `--p${k.slice(2)}:${val}`).join(';');
+
+// Kacheln eigener Designs: deren Farben stehen nur in ihrer CSS-Datei, also fuer die Auswahl einmal nachladen
+function loadTileColors() {
+  for (const x of themeList()) {
+    if (!x.user || x.catalog || x.id in userCss) continue;
+    call('theme_css', x.id).then((r) => {
+      if (!(x.id in userCss)) userCss[x.id] = shapeFallback(r.css || '');
+      document.querySelector(`[data-theme-pick="${CSS.escape(x.id)}"]`)?.setAttribute('style', themeStyle(x));
+    }, () => {});  // fehlerhafte Datei: Meldung kommt beim Auswaehlen
+  }
+}
 
 // Alle Design-Dateien laden (jede wirkt nur bei ihrem data-theme) - so wechselt das Design sofort
 function loadThemeFiles(list) {
@@ -71,10 +83,23 @@ function loadThemeFiles(list) {
     link.rel = 'stylesheet';
     link.href = `themes/${encodeURIComponent(x.id)}.css`;
     link.dataset.themeFile = x.id;
-    link.onload = link.onerror = () => done();
+    link.onload = () => builtinShapes(link).then(done);
+    link.onerror = () => done();
     document.head.appendChild(link);
     setTimeout(done, 1500);
   })));
+}
+
+// Linux: besondere Formen auch in den mitgelieferten Designs nachbilden (shapes.js)
+async function builtinShapes(link) {
+  if (!shapeFallback.needed()) return;
+  try {
+    const css = await (await fetch(link.href)).text(), all = shapeFallback(css);
+    if (all === css) return;
+    const el = document.createElement('style');
+    el.textContent = all.slice(css.length);  // nur die zusaetzlichen Regeln
+    link.after(el);
+  } catch (err) { console.error('shapes', err); }
 }
 
 function applyTheme(id, menuExpanded) {
@@ -101,7 +126,7 @@ async function setUserTheme(id, fresh = false) {
   if (!id) { el.textContent = ''; return; }
   if (fresh || !(id in userCss)) {
     try {
-      userCss[id] = (await call('theme_css', id)).css;
+      userCss[id] = shapeFallback((await call('theme_css', id)).css || '');
     } catch (err) {
       userCss[id] = '';
       toast(err.message);
@@ -678,6 +703,27 @@ function selfUpdateCard(s) {
     ${action}</div>`;
 }
 
+// Neue Version eines Plugins oder Designs aus dem Katalog
+function catalogUpdateCard(x, kind) {
+  const version = `${shortVersion(x.installedVersion)} → ${shortVersion(x.version)}`;
+  return `<div class="status-update">
+    <div class="status-text"><div class="tile-title" title="${esc(x.name)}">${esc(x.name)}</div>
+      <div class="tile-sub" title="${esc(version)}">${kind === 'design' ? 'Design' : 'Plugin'} · ${esc(version)}</div></div>
+    <button class="btn small" data-${kind === 'design' ? 'design' : 'catalog'}-install="${esc(x.id)}">${esc(t('Update'))}</button></div>`;
+}
+const updatable = (list) => (list?.items || []).filter((i) => i.state === 'update' && i.compatible);
+const pluginUpdateList = () => (state.plugins?.enabled ? updatable(state.catalog) : []);
+
+// Kataloge nur abfragen, wenn es etwas zu aktualisieren geben kann: Plugins an und eins installiert, Design aus dem Katalog
+async function checkCatalogs(force) {
+  const jobs = [];
+  const p = state.plugins || await loadPlugins();
+  if (p.enabled && p.items?.some((x) => x.source !== 'dev')) jobs.push(loadCatalog(force));
+  if (themeList().some((x) => x.catalog)) jobs.push(loadDesigns(force));
+  await Promise.all(jobs);
+  if (jobs.length && state.view === 'home') render();
+}
+
 function renderVersion() {
   const s = state.self;
   const el = $('#app-version');
@@ -748,9 +794,11 @@ function paintSelfUpdate(p) {
 
 function statusUpdates(h) {
   const self = state.self?.available ? 1 : 0;
-  const n = h.updates.length + h.assetUpdates.length + self;
+  const plugins = pluginUpdateList(), designs = updatable(state.designs);
+  const n = h.updates.length + h.assetUpdates.length + self + plugins.length + designs.length;
   const body = state.checking && !n ? `<p class="status-empty">${esc(t('Suche nach Updates …'))}</p>`
     : n ? (self ? selfUpdateCard(state.self) : '') + h.updates.map(updateCard).join('') + h.assetUpdates.map(assetUpdateCard).join('')
+        + plugins.map((x) => catalogUpdateCard(x, 'plugin')).join('') + designs.map((x) => catalogUpdateCard(x, 'design')).join('')
       : `<p class="status-empty ok">${esc(t('Alles aktuell'))}</p>`;
   return `<section class="status-box ${n ? 'has-updates' : ''}">
     <div class="home-head"><h2>${esc(t('Updates'))}${n ? ` <span class="count">${n}</span>` : ''}</h2>
@@ -1818,10 +1866,8 @@ async function render() {
       body = panes + (state.designPane === 'discover' ? designCatalogHtml(cur.id) + setting('Dein Design im Katalog',
           'Jeder kann ein Design einreichen. Es wird automatisch geprüft und danach von Siccora Studio freigegeben.',
           `<button class="btn ghost small" data-guide="designs">${esc(t('Anleitung'))}</button>`) : `<div class="theme-grid">${themeList().map((x) => {
-          const c = themeColors(x);
-          const style = Object.entries(c).map(([k, val]) => `--p${k.slice(2)}:${val}`).join(';');
-          return `<button class="theme-tile${x.id === cur.id ? ' active' : ''}" data-theme-pick="${esc(x.id)}" style="${esc(style)}" aria-pressed="${x.id === cur.id}">
-            <span class="theme-mini" aria-hidden="true"><span class="tm-side"><i></i><i></i><i></i></span>
+          return `<button class="theme-tile${x.id === cur.id ? ' active' : ''}" data-theme-pick="${esc(x.id)}" style="${esc(themeStyle(x))}" aria-pressed="${x.id === cur.id}">
+            <span class="theme-mini" aria-hidden="true"${x.catalog ? ` data-theme-shot="${esc(x.id)}"` : ''}>${themeShot(x)}<span class="tm-side"><i></i><i></i><i></i></span>
               <span class="tm-main"><span class="tm-title"></span><span class="tm-cards"><i></i><i></i><i></i></span><span class="tm-btn"></span></span></span>
             <span class="theme-name">${esc(themeName(x))}${x.user && !x.catalog ? ` <span class="theme-tag">${esc(t('Eigenes'))}</span>` : ''}</span></button>`;
         }).join('')}</div>
@@ -1862,7 +1908,7 @@ async function render() {
         `<button class="tab${k === tab ? ' active' : ''}" role="tab" aria-selected="${k === tab}" data-settings-tab="${k}">${esc(t(label))}</button>`).join('')}</div>
       <div class="settings settings-${tab}">${body}</div>`;
     if (linux && tab === 'general') renderProtonGe();
-    if (tab === 'look' && state.designPane === 'discover') loadDesignShots();
+    if (tab === 'look') { loadDesignShots(); loadTileColors(); }
     // Updates anzeigen - die Liste nur holen, wenn ueberhaupt ein Design aus dem Katalog da ist
     else if (tab === 'look' && !state.designs && !state.designsBusy && themeList().some((x) => x.catalog)) loadDesigns();
     return;
@@ -2591,6 +2637,10 @@ function pluginTheme() {
       bg: c.backgroundImage === 'none' ? c.backgroundColor : `${c.backgroundImage} ${c.backgroundColor}`,
       border: `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`, radius: c.borderTopLeftRadius, clip: c.clipPath, shadow: c.boxShadow, color: c.color,
     };
+    // Umgerechnete Formen (shapes.js, Linux) passen nicht auf Plugins: Aussparungen ohne ihr Zeichen, Raender fehlen.
+    // Dort gilt wie unter Windows die normale Ecke des Designs.
+    const plain = c.getPropertyValue('--shape-radius').trim();
+    if (plain && /^shape\(/.test(c.clipPath)) Object.assign(look, { radius: plain, clip: 'none' });
     if (name === 'btn') Object.assign(look, { weight: c.fontWeight, case: c.textTransform, spacing: c.letterSpacing });
     for (const [k, v] of Object.entries(look)) if (!/url\(/i.test(v)) theme[`${name}-${k}`] = v;
   }
@@ -3059,14 +3109,14 @@ function filterCatalog(q) {
 
 async function installFromCatalog(b) {
   b.disabled = true;
-  b.textContent = t('Wird geladen und geprüft …');
+  b.textContent = t(state.view === 'home' ? 'Lade …' : 'Wird geladen und geprüft …');
   try {
     const r = await call('plugin_catalog_prepare', b.dataset.catalogInstall);
     if (await confirmPluginInstall(r)) await loadCatalog();
   } catch (err) {
     if (err.message) await askConfirm(`${t('Plugin nicht installiert.')}\n\n${err.message}`, { cancel: '' });
   } finally {
-    if (b.isConnected) render();
+    if (b.isConnected || state.view === 'home') render();
   }
 }
 
@@ -3171,22 +3221,30 @@ const designShot = (id) => {
   const s = state.designShots[id];
   return s?.image ? `<img src="${s.image}" alt="">` : `<span class="help">${esc(t(s?.failed ? 'Vorschau nicht verfügbar' : 'Lade …'))}</span>`;
 };
+// Kachel eines installierten Designs: mitgelieferte haben ein fertiges Bild, die aus dem Katalog bekommen das von dort.
+// Eigene Designs (und alles ohne Bild) behalten die gezeichnete Mini-Ansicht, die darunter liegt.
+const themeShot = (x) => {
+  const src = x.shot ? `previews/${encodeURIComponent(x.id)}.webp` : x.catalog ? state.designShots[x.id]?.image : '';
+  return src ? `<img src="${src}" alt="">` : '';
+};
 let shotObserver;
 function loadDesignShots() {
   shotObserver?.disconnect();
   shotObserver = new IntersectionObserver((seen) => {
     for (const x of seen) {
-      const id = x.target.dataset.designZoom;
+      const id = x.target.dataset.designZoom || x.target.dataset.themeShot;
       if (!x.isIntersecting || state.designShots[id]) continue;
       state.designShots[id] = {};
       call('design_preview', id).then((r) => ({ image: r.image }), () => ({ failed: true })).then((r) => {
         state.designShots[id] = r;
         const el = document.querySelector(`[data-design-zoom="${CSS.escape(id)}"]`);
         if (el) el.innerHTML = designShot(id);
+        const mini = document.querySelector(`[data-theme-shot="${CSS.escape(id)}"]`);
+        if (mini && r.image) mini.insertAdjacentHTML('afterbegin', `<img src="${r.image}" alt="">`);
       });
     }
   }, { rootMargin: '200px' });
-  document.querySelectorAll('[data-design-zoom]').forEach((el) => shotObserver.observe(el));
+  document.querySelectorAll('[data-design-zoom], [data-theme-shot]').forEach((el) => shotObserver.observe(el));
 }
 
 function zoomDesign(id) {
@@ -3213,7 +3271,7 @@ $('#shotdlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') close
 async function installDesign(b) {
   const id = b.dataset.designInstall, update = state.designs.items.find((x) => x.id === id)?.state === 'update';
   b.disabled = true;
-  b.textContent = t('Wird geladen und geprüft …');
+  b.textContent = t(state.view === 'home' ? 'Lade …' : 'Wird geladen und geprüft …');
   try {
     let res = await call('design_install', id);
     if (res.exists) {
@@ -3229,7 +3287,7 @@ async function installDesign(b) {
   } catch (err) {
     if (err.message) await askConfirm(`${t('Design nicht installiert.')}\n\n${err.message}`, { cancel: '' });
   } finally {
-    if (b.isConnected) render();
+    if (b.isConnected || state.view === 'home') render();
   }
 }
 
@@ -3379,7 +3437,7 @@ $('#content').addEventListener('click', async (e) => {
     else if (b.dataset.checkUpdates) {
       state.checking = true;
       render();
-      try { await checkSelfUpdate(true); state.library = await call('check_updates', true); } finally { state.checking = false; render(); }
+      try { await Promise.all([checkSelfUpdate(true), checkCatalogs(true)]); state.library = await call('check_updates', true); } finally { state.checking = false; render(); }
     }
     else if (b.dataset.selfUpdate) openSelfUpdate();
     else if (b.dataset.goAsset) await goToAsset(b.dataset.goAsset);
@@ -3533,6 +3591,9 @@ async function autoCheckUpdates(atStart = false) {
     await checkSelfUpdate(atStart === true);
     if (state.self?.available && state.view === 'home') render();  // nicht auf die langsamere Epic-Abfrage warten
     if (state.self?.available && atStart === true && state.view !== 'home') toast(t('Update auf {v} verfügbar', { v: state.self.latest }));
+    await checkCatalogs(atStart === true);
+    const fresh = [...pluginUpdateList(), ...updatable(state.designs)];
+    if (fresh.length && atStart === true && state.view !== 'home') toast(t('Update verfügbar: {list}', { list: fresh.map((x) => x.name).join(', ') }));
     const data = await call('check_updates', atStart === true);
     if (data) {
       state.library = data;

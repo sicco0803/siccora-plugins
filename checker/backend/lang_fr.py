@@ -212,6 +212,7 @@ TEXTS = {
     "Die Zielgröße muss zwischen 1 und {max} Pixeln liegen.": "La taille cible doit être comprise entre 1 et {max} pixels.",
     "Dateien": "Fichiers",
     "Ungültige Auswahl.": "Sélection invalide.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Les dossiers cachés (p. ex. .git ou .vscode) ne peuvent pas être partagés.",
     "Ungültiger Ausgabe-Ordner.": "Dossier de sortie invalide.",
     "Diese Datei ist nicht freigegeben: {name}": "Ce fichier n’est pas partagé : {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "Les fichiers partagés individuellement ne peuvent être que lus.",

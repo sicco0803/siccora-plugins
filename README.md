@@ -1,7 +1,7 @@
 # Siccora Launcher – Plugin and design catalog
 
 This repository holds the plugin and design catalog of the [Siccora Launcher](https://github.com/sicco0803/siccora-launcher):
-the signed list (`catalog.json`) the launcher shows under **Settings → Plugins → Discover**, and a copy of every
+the signed list (`catalog.json`) the launcher shows under **Settings → Plugins → Discover** and **Settings → Appearance → Discover**, and a copy of every
 published file (see *Releases*).
 
 ## Submit a plugin
@@ -16,13 +16,14 @@ the check runs again. After the check has passed, Siccora Studio adds the plugin
 New versions are submitted the same way; only the account that first submitted a plugin ID can publish
 updates for it.
 
-## Designs
+## Submit a design
 
-Designs come with the next version of the launcher (**Settings → Appearance → Discover**), together with a form for your own ones.
-You won't need a GitHub account for that.
+Make your design in the [design tool](https://launcher.siccora.com/designer/) and click **Export design → Share it with everyone →
+Submit design**. You don't need a GitHub account. Designs written by hand: [submit a file](https://launcher.siccora.com/designer/submit.html).
+Everything else is in the [guide](https://launcher.siccora.com/guides/designs/).
 
-A design can't run programs and can't load anything from the internet. The check makes sure of that and draws pictures of the
-design in the launcher. Siccora Studio looks at those pictures before a design is added.
+A design can't run programs and can't load anything from the internet. The check makes sure of that and
+draws pictures of the design in the launcher. Siccora Studio looks at those pictures before a design is added.
 
 ## What is checked for plugins
 

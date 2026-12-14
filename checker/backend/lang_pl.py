@@ -212,6 +212,7 @@ TEXTS = {
     "Die Zielgröße muss zwischen 1 und {max} Pixeln liegen.": "Rozmiar docelowy musi wynosić od 1 do {max} pikseli.",
     "Dateien": "Pliki",
     "Ungültige Auswahl.": "Nieprawidłowy wybór.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Ukrytych folderów (np. .git lub .vscode) nie można udostępniać.",
     "Ungültiger Ausgabe-Ordner.": "Nieprawidłowy folder wyjściowy.",
     "Diese Datei ist nicht freigegeben: {name}": "Ten plik nie jest udostępniony: {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "Pojedynczo udostępnione pliki można tylko odczytywać.",

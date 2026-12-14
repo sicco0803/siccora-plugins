@@ -76,8 +76,8 @@
   let parts = [], editing = true, onSelect = () => {}, picked = null;
   const ring = (cls) => { const el = document.createElement('div'); el.className = cls; el.hidden = true; document.body.append(el); return el; };
   const style = document.createElement('style');
-  style.textContent = `.pv-ring{position:fixed;z-index:2147483000;pointer-events:none;border:2px solid #4DB8FF;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35)}
-    .pv-ring.pv-hover{border-style:dashed;opacity:.9}.pv-ring::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;padding:2px 7px;background:#4DB8FF;color:#00131f;font:600 12px/1.5 system-ui,sans-serif;white-space:nowrap}
+  style.textContent = `.pv-ring{position:fixed;z-index:2147483000;pointer-events:none;outline:1px solid #4DB8FF;outline-offset:3px}
+    .pv-ring.pv-hover{outline-style:dashed;opacity:.9}.pv-ring::after{content:attr(data-label);position:absolute;left:-4px;bottom:calc(100% + 4px);padding:2px 7px;background:#4DB8FF;color:#00131f;font:600 12px/1.5 system-ui,sans-serif;white-space:nowrap}
     .pv-ring.pv-low::after{bottom:auto;top:0;left:0}.pv-edit *{cursor:pointer!important;transition:none!important}`;
   document.head.append(style);
   const hover = ring('pv-ring pv-hover'), chosen = ring('pv-ring');
@@ -94,13 +94,15 @@
     box.hidden = !hit || !hit.el.isConnected;
     if (box.hidden) return;
     const r = hit.el.getBoundingClientRect();
-    Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    // Linie liegt 3 px neben dem Teil, damit Ecken und Rand sichtbar bleiben - am Fensterrand rueckt sie nach innen
+    const x = Math.max(r.left, 4), y = Math.max(r.top, 4);
+    Object.assign(box.style, { left: `${x}px`, top: `${y}px`, width: `${Math.min(r.right, innerWidth - 4) - x}px`, height: `${Math.min(r.bottom, innerHeight - 4) - y}px` });
     box.dataset.label = hit.part.name;
-    box.classList.toggle('pv-low', r.top < 24);
+    box.classList.toggle('pv-low', r.top < 28);
   }
   const blocked = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
-  document.addEventListener('mousemove', (e) => place(hover, editing ? partAt(e.target) : null), true);
-  document.documentElement.addEventListener('mouseleave', () => place(hover, null));
+  document.addEventListener('mousemove', (e) => { place(hover, editing ? partAt(e.target) : null); place(chosen, picked); }, true);  // die gewaehlte Karte kann sich beim Darueberfahren heben
+  document.documentElement.addEventListener('mouseleave', () => { place(hover, null); requestAnimationFrame(() => place(chosen, picked)); });
   addEventListener('scroll', () => { place(hover, null); place(chosen, picked); }, true);
   addEventListener('resize', () => place(chosen, picked));
   for (const type of ['mousedown', 'mouseup', 'dblclick', 'change']) document.addEventListener(type, (e) => { if (editing) blocked(e); }, true);
@@ -126,6 +128,7 @@
       const entry = { ...info, names: {}, user: true, order: 100 };
       const heroBefore = themeHas('hero');
       state.themes = [entry];
+      css = shapeFallback(css);  // z. B. Safari und Firefox kennen border-shape noch nicht
       userCss[entry.id] = css;
       settings.theme = entry.id;
       settings.themes = [entry];

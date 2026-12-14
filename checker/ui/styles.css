@@ -504,7 +504,7 @@ body.home-mode #content { container-type: inline-size; }
 
 /* Menue etwas schmaler */
 /* Feste Breite: reicht auch fuer laengere Woerter anderer Sprachen (z. B. "Biblioteca do Fab", "Téléchargements" mit Zaehler) */
-body { grid-template-columns: 190px minmax(0, 1fr); }
+body { grid-template-columns: 194px minmax(0, 1fr); } /* gemessen mit spike/test_nav_width.mjs */
 .nav { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Zaehler (laufende Downloads): bei wenig Platz kuerzt sich der Name, nicht die Zahl */
 :where(:root:not([data-theme-base="modern"])) .nav:has(> .count:not([hidden])) { display: flex; align-items: center; padding-right: 14px; }
@@ -546,7 +546,7 @@ body { grid-template-columns: 190px minmax(0, 1fr); }
 .settings-advanced > .setting { margin-top: 8px; }
 
 /* Design-Auswahl als Kacheln mit kleiner Vorschau (Farben kommen als --p* vom Design) */
-.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .theme-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
   padding: 10px; background: var(--surface); border: 1px solid var(--line-soft); transition: border-color .15s, transform .2s var(--ease); }
 .theme-tile:hover { border-color: var(--line); transform: translateY(-2px); }
@@ -556,8 +556,9 @@ body { grid-template-columns: 190px minmax(0, 1fr); }
 .theme-tile.active .theme-name::after { content: '✓'; margin-left: auto; color: var(--brand); }
 .theme-tag { font: 500 10px var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
   border: 1px solid var(--line); padding: 1px 5px; }
-.theme-mini { display: grid; grid-template-columns: 26% 1fr; height: 96px; overflow: hidden;
+.theme-mini { position: relative; display: grid; grid-template-columns: 26% 1fr; aspect-ratio: 1360 / 820; overflow: hidden;
   background: var(--pbg, var(--bg)); border: 1px solid var(--pline, var(--line)); }
+.theme-mini > img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
 .tm-side { display: flex; flex-direction: column; gap: 6px; padding: 10px 7px; background: var(--psurface, var(--surface));
   border-right: 1px solid var(--pline, var(--line)); }
 .tm-side i { display: block; height: 4px; background: var(--pmuted, var(--muted)); opacity: .45; }

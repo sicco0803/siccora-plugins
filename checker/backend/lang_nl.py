@@ -212,6 +212,7 @@ TEXTS = {
     "Die Zielgröße muss zwischen 1 und {max} Pixeln liegen.": "De doelgrootte moet tussen 1 en {max} pixels liggen.",
     "Dateien": "Bestanden",
     "Ungültige Auswahl.": "Ongeldige selectie.",
+    "Versteckte Ordner (z. B. .git oder .vscode) werden nicht freigegeben.": "Verborgen mappen (bijv. .git of .vscode) kunnen niet worden gedeeld.",
     "Ungültiger Ausgabe-Ordner.": "Ongeldige uitvoermap.",
     "Diese Datei ist nicht freigegeben: {name}": "Dit bestand is niet vrijgegeven: {name}",
     "Einzeln freigegebene Dateien dürfen nur gelesen werden.": "Afzonderlijk vrijgegeven bestanden mogen alleen worden gelezen.",
