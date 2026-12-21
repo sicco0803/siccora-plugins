@@ -113,7 +113,7 @@
   {
    "id": "nitrado-control",
    "name": "Nitrado",
-   "version": "2.2.2",
+   "version": "2.3.0",
    "author": "Siccora Studio",
    "description": "Manage Nitrado game servers: controls, settings, mods, players, backups, schedule, files, logs and console – for all games.",
    "homepage": "https://github.com/sicco0803/siccora-launcher",
@@ -147,13 +147,13 @@
      }
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.2.2/nitrado-control-2.2.2.scplugin",
-   "size": 35924,
-   "sha256": "6d86bd8cbea6cd3f890a8000e3c76b75c5fdd7eb0f7f5865bd7ec21d8f1edb88",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.3.0/nitrado-control-2.3.0.scplugin",
+   "size": 37608,
+   "sha256": "8eeb81372c43ba6b5e7032eec154d65320141cd3c48484f3f029451af44dd108",
    "review": "official",
-   "updated": 1797074955,
+   "updated": 1797851335,
    "submitter": "sicco0803",
-   "reviewSig": "icsFqqkFU9edizbYmjBYXadU8n1PBUBDIuPf4M0C/7qptl0c9uaqIvcI/uQN1t/DI4/LxFK4xtAQQVug/peOBw=="
+   "reviewSig": "B4QZqhjb5OxjRRO3SNW12WO+zHcM4y2n/MVuGIBQ+NRTGlFHDMIOKL/WFbdmNT0WabJvOWSJMScYa57sC3PcDA=="
   }
  ],
  "designs": [
