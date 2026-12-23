@@ -225,6 +225,58 @@
    "reviewSig": "+2TPv/nJ8salGYMEH6rOia6PvJSQ92IgO4BK0DytCbVbnnZyLVIpYb7i7WA3AgaFLwEq69s06fHjhgwHzt31Bw=="
   },
   {
+   "id": "christmas",
+   "name": "Christmas",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Fir green, red ribbon and a warm string of lights.",
+   "minLauncher": "1.2.0",
+   "i18n": {
+    "de": {
+     "name": "Weihnachten",
+     "description": "Tannengrün, rotes Geschenkband und eine warme Lichterkette."
+    }
+   },
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.0/christmas-1.0.0.scdesign",
+   "size": 31070,
+   "sha256": "d5856da2003bf92197e9d80825abf3cf576276e02ad06c1ef28a48b8012c29ac",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.0/christmas-1.0.0.jpg",
+    "size": 85964,
+    "sha256": "553aeeb44e2663849bd6be794ede1bd8af8ec8a015cdccfbdd709a42cf2e1c91"
+   },
+   "review": "official",
+   "updated": 1798066752,
+   "submitter": "sicco0803",
+   "reviewSig": "5loGjWxOXsYg0LF13KcG35AHclRY5WycwHyljNtMwhXV/xe4e34B160jjzAn7/+CcFh4dIkSge211wikFlrPAQ=="
+  },
+  {
+   "id": "christmas-snow",
+   "name": "Christmas Snow",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Christmas with falling snow and snow on every edge.",
+   "minLauncher": "1.2.0",
+   "i18n": {
+    "de": {
+     "name": "Weihnachten mit Schnee",
+     "description": "Weihnachten mit Schneefall und Schnee auf allen Kanten."
+    }
+   },
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.0/christmas-snow-1.0.0.scdesign",
+   "size": 77936,
+   "sha256": "29e3441720c2c853e7abcc336094bc58b70c5845e62870bcfe246add47dae5b3",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.0/christmas-snow-1.0.0.jpg",
+    "size": 97671,
+    "sha256": "fbc36f54762db9b8cb750d37e2d169ff1016b6e9158793596f5627939808a9dd"
+   },
+   "review": "official",
+   "updated": 1798066924,
+   "submitter": "sicco0803",
+   "reviewSig": "dK7M5+i7WrBcVeLqeHPZ1fo8qsmN+lC/vQ49pNoG5tQHgFDkg16veGtXgc3avwYeF+IHPdz8WHeI6av6sL19AA=="
+  },
+  {
    "id": "dark-green",
    "name": "Dark Green",
    "version": "1.0.0",
@@ -302,6 +354,32 @@
    "updated": 1797239821,
    "submitter": "sicco0803",
    "reviewSig": "zugYRAhCVY0+JBMHKEnYORZu8pTRUBE20Xnfr1YE88AooTbHwWJkJ7Y2G8VYG71sEJuIQCA5eHJ6mDom4SMaBw=="
+  },
+  {
+   "id": "new-year",
+   "name": "New Year",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Midnight over the city, fireworks, confetti and champagne gold.",
+   "minLauncher": "1.2.0",
+   "i18n": {
+    "de": {
+     "name": "Neujahr",
+     "description": "Mitternacht über der Stadt, Feuerwerk, Konfetti und Champagnergold."
+    }
+   },
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.0/new-year-1.0.0.scdesign",
+   "size": 232307,
+   "sha256": "1bf10671a486b4ed8a4e264630e8847272cee451443ecdc5098d98eb9f181559",
+   "preview": {
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.0/new-year-1.0.0.jpg",
+    "size": 105704,
+    "sha256": "898671c6c0bf00c23e29b7ed13858b57c0749441b4b293272bb38dda5f850a7b"
+   },
+   "review": "official",
+   "updated": 1798066924,
+   "submitter": "sicco0803",
+   "reviewSig": "6JD9zB9GQqm1b1BKIrgXDciw/HB25H5+IiGsNUPgk7/d2NTLz3NaN2kXDfpzS2irfsQAP+uShuQrVWf1/UlsCg=="
   },
   {
    "id": "paper-trail",
