@@ -58,6 +58,13 @@ def _seed():
         return plugins._dpapi(f.read(), False)
 
 
+def _review_seed():
+    """Offline-Schluessel (fragt nach dem Passwort). Erst hier laden: auf dem Pruef-Server gibt es signing_key nicht."""
+    sys.path.insert(0, HERE)
+    import signing_key
+    return signing_key.load(REVIEW_KEY)
+
+
 def _kid(pub):
     return hashlib.sha256(pub).hexdigest()[:16]
 
@@ -174,8 +181,7 @@ def official_design(path, url, image, image_url, src=SRC):
 def review(pid, src=SRC, level="siccora", kind="plugins"):
     if not os.path.isfile(REVIEW_KEY):
         sys.exit("Der Schluessel fuer 'von Siccora geprueft' liegt nicht auf diesem PC.")
-    with open(REVIEW_KEY, "rb") as f:
-        seed = plugins._dpapi(f.read(), False)
+    seed = _review_seed()
     data = _load(src)
     e = next((x for x in data.get(kind, []) if x["id"] == pid), None)
     if not e:
@@ -234,8 +240,7 @@ def revoke(kid=None, target=None, publish=True):
             old = plugin_catalog.parse_revoked(json.load(f))
         if old is None:
             sys.exit(f"Die vorhandene Sperre ist ungueltig, bitte erst ansehen: {target}")
-    with open(REVIEW_KEY, "rb") as f:
-        seed = plugins._dpapi(f.read(), False)
+    seed = _review_seed()
     payload = json.dumps({"v": 1, "revoked": sorted(old | {kid})})
     env = {"v": 1, "key": _kid(ed25519.public_key(seed)), "payload": payload,
            "sig": base64.b64encode(ed25519.sign(seed, plugin_catalog.revoke_message(payload.encode()))).decode()}

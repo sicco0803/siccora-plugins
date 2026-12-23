@@ -2,6 +2,51 @@
  "v": 1,
  "plugins": [
   {
+   "id": "curseforge-author",
+   "name": "CurseForge Author",
+   "version": "1.0.0",
+   "author": "Siccora Studio",
+   "description": "Your CurseForge author area inside the launcher: cook center with live status per platform, your own daily download history, project pages with files, a full Markdown editor for description and changelogs with a preview exactly as CurseForge shows it, and your notifications.",
+   "homepage": "https://github.com/sicco0803/siccora-launcher",
+   "minLauncher": "1.3.2",
+   "permissions": {
+    "network": [
+     "authors.curseforge.com",
+     "media.forgecdn.net"
+    ],
+    "secrets": [
+     {
+      "name": "token",
+      "label": "CurseForge author API token",
+      "domains": [
+       "authors.curseforge.com"
+      ],
+      "header": "X-Api-Token",
+      "format": "{value}"
+     }
+    ],
+    "storage": true,
+    "notify": true,
+    "folder": null,
+    "native": null
+   },
+   "i18n": {
+    "de": {
+     "description": "Dein CurseForge-Autorenbereich im Launcher: Cook-Zentrale mit Live-Status je Plattform, eigener täglicher Download-Verlauf, Projektseiten mit Dateien, vollwertiger Markdown-Editor für Beschreibung und Changelogs mit Vorschau genau wie auf CurseForge sowie deine Benachrichtigungen.",
+     "labels": {
+      "token": "CurseForge-Autoren-API-Token"
+     }
+    }
+   },
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/curseforge-author-v1.0.0/curseforge-author-1.0.0.scplugin",
+   "size": 63956,
+   "sha256": "6fd1479b773df33061867663e83deab5a93d2e54cc1fa8b011982ffe28b241f9",
+   "review": "official",
+   "updated": 1798019276,
+   "submitter": "sicco0803",
+   "reviewSig": "kP3myf96H6OUk3srijslgIhOOPCoYnI6DtHjeLvtC+bevuom6WRg0jdVvE4VXoolrxyHgSVdyT79P9x6zBuLDw=="
+  },
+  {
    "id": "image-resizer",
    "name": "Image Resizer",
    "version": "1.2.0",
@@ -113,10 +158,11 @@
   {
    "id": "nitrado-control",
    "name": "Nitrado",
-   "version": "2.3.0",
+   "version": "2.4.0",
    "author": "Siccora Studio",
    "description": "Manage Nitrado game servers: controls, settings, mods, players, backups, schedule, files, logs and console – for all games.",
    "homepage": "https://github.com/sicco0803/siccora-launcher",
+   "minLauncher": "1.3.2",
    "permissions": {
     "network": [
      "api.nitrado.net",
@@ -147,13 +193,13 @@
      }
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.3.0/nitrado-control-2.3.0.scplugin",
-   "size": 37608,
-   "sha256": "8eeb81372c43ba6b5e7032eec154d65320141cd3c48484f3f029451af44dd108",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.4.0/nitrado-control-2.4.0.scplugin",
+   "size": 55543,
+   "sha256": "100e4ba0b7a65f1754c26865f547a3b9d23f7efdfcadceb4b120052cb0a5d24f",
    "review": "official",
-   "updated": 1797851335,
+   "updated": 1798019277,
    "submitter": "sicco0803",
-   "reviewSig": "B4QZqhjb5OxjRRO3SNW12WO+zHcM4y2n/MVuGIBQ+NRTGlFHDMIOKL/WFbdmNT0WabJvOWSJMScYa57sC3PcDA=="
+   "reviewSig": "mKTGj2tp98SwlIqwjZ+hRcGeD4EofzNzss8n/OjaqPMHcClzVs7rrPmX+LqBdPqeFC8JOFAqNuIg5ytV/IeJAA=="
   }
  ],
  "designs": [
