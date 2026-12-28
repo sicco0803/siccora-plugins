@@ -67,7 +67,7 @@
     projects: () => ({ items: projects }), project_thumb: (key) => ({ url: art(projects.find((p) => p.uproject === key)?.art || 21) }),
     home: () => ({ recent, projects: projects.slice(0, 3), updates: library.items.filter((i) => i.updateAvailable).map((i) => ({ ...i, latest: i.kind === 'game' ? '1.5.0' : '5.6.2' })), assetUpdates: [], libraryUpdated: now - 12 * 60 }),
     home_storage: () => ({ drives: [{ drive: 'D:', freeGb: 812, totalGb: 2000, usedPct: 59 }, { drive: 'E:', freeGb: 74, totalGb: 1000, usedPct: 92 }], vaultMb: 8400 }),
-    free_assets: () => free, downloads_list: () => ({ jobs }), self_update: () => ({ available: false, current: '1.2.0' }), plugins_state: () => plugins,
+    free_assets: () => free, downloads_list: () => ({ jobs }), self_update: () => ({ available: false, current: '1.3.3' }), plugins_state: () => plugins,
     design_catalog: () => ({ status: 'missing', items: [] }), local_assets: () => ({ items: [] }), crash_reports: () => ({ items: [] }), cleanup_scan: () => ({ items: [] }), cleanup_progress: () => ({}),
   };
   const backend = new Proxy({}, { get: (_, name) => (name === 'then' ? undefined : async (...args) => (demo[name] ? demo[name](...args) : {})) });

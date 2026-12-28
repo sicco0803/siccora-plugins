@@ -137,6 +137,10 @@ def check(url, submitter, out, catalog_src=None, do_trial=False):
             raise Rejected("Official Siccora plugins are not submitted through this form.")
         res["manifest"] = {k: m[k] for k in ("id", "name", "version", "author", "description", "homepage",
                                             "minLauncher", "permissions", "i18n")}
+        new = sorted(set(m["i18n"]) & {"zh", "ja", "ko"})
+        if new and (not m["minLauncher"] or plugins._ver_tuple3(m["minLauncher"]) < (1, 3, 4)):  # aeltere Launcher lehnen das Paket ab
+            raise Rejected(f"plugin.json: \"i18n\" contains {', '.join(new)}. Launchers before 1.3.4 refuse such a plugin. "
+                           "Please set \"minLauncher\": \"1.3.4\" or remove these languages.")
         res["warnings"] += m["warnings"]
         plugin_blocklist.CACHE = os.path.join(work, "blocklist.json")
         plugin_blocklist.refresh(force=True)
