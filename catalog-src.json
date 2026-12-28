@@ -4,11 +4,11 @@
   {
    "id": "curseforge-author",
    "name": "CurseForge Author",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "author": "Siccora Studio",
    "description": "Your CurseForge author area inside the launcher: cook center with live status per platform, your own daily download history, project pages with files, a full Markdown editor for description and changelogs with a preview exactly as CurseForge shows it, and your notifications.",
    "homepage": "https://github.com/sicco0803/siccora-launcher",
-   "minLauncher": "1.3.2",
+   "minLauncher": "1.3.4",
    "permissions": {
     "network": [
      "authors.curseforge.com",
@@ -36,23 +36,42 @@
      "labels": {
       "token": "CurseForge-Autoren-API-Token"
      }
+    },
+    "zh": {
+     "description": "启动器中的 CurseForge 作者后台：带有各平台实时状态的 Cook 中心、每日下载历史、包含文件的项目页面、用于描述和更新日志的完整 Markdown 编辑器（预览与 CurseForge 显示一致），以及你的通知。",
+     "labels": {
+      "token": "CurseForge 作者 API 令牌"
+     }
+    },
+    "ja": {
+     "description": "CurseForgeの作者ページをランチャーで：プラットフォーム別のクック状況、日別のダウンロード履歴、ファイル付きのプロジェクトページ、CurseForgeと同じ表示を確認できる説明・変更履歴用Markdownエディター、通知。",
+     "labels": {
+      "token": "CurseForge作者用APIトークン"
+     }
+    },
+    "ko": {
+     "description": "런처 안의 CurseForge 제작자 페이지: 플랫폼별 실시간 상태를 보여 주는 쿠킹 센터, 일별 다운로드 기록, 파일이 있는 프로젝트 페이지, CurseForge와 똑같은 미리보기를 제공하는 설명·변경 로그용 Markdown 편집기, 알림.",
+     "labels": {
+      "token": "CurseForge 제작자 API 토큰"
+     }
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/curseforge-author-v1.0.0/curseforge-author-1.0.0.scplugin",
-   "size": 63956,
-   "sha256": "6fd1479b773df33061867663e83deab5a93d2e54cc1fa8b011982ffe28b241f9",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/curseforge-author-v1.0.1/curseforge-author-1.0.1.scplugin",
+   "size": 77622,
+   "sha256": "fc4612ed49bb7f72e3b7fd10f692dbe643d49ab66b643de900fd2f403f63da71",
    "review": "official",
-   "updated": 1798019276,
+   "updated": 1798453958,
    "submitter": "sicco0803",
-   "reviewSig": "kP3myf96H6OUk3srijslgIhOOPCoYnI6DtHjeLvtC+bevuom6WRg0jdVvE4VXoolrxyHgSVdyT79P9x6zBuLDw=="
+   "reviewSig": "jQ4/iitN52LJx2EVt5uhHtHZNBiklTGOKv3lGuYkygXrGwF5oDt9AQ4NTRQWIM+9vZmPpyKU1kgR4LihFEksCw=="
   },
   {
    "id": "image-resizer",
    "name": "Image Resizer",
-   "version": "1.2.0",
+   "version": "1.2.1",
    "author": "Siccora Studio",
    "description": "Resizes images and textures in whole folders: alpha masks, 16-bit, normal maps and tiling stay intact – with optional AI upscaling (Real-ESRGAN, Windows).",
    "homepage": "https://launcher.siccora.com",
+   "minLauncher": "1.3.4",
    "permissions": {
     "network": [],
     "secrets": [],
@@ -80,23 +99,36 @@
     "de": {
      "description": "Skaliert Bilder und Texturen ganzer Ordner: Alpha-Masken, 16 Bit, Normal Maps und Kacheln bleiben heil – Vergrößern auf Wunsch mit KI (Real-ESRGAN, Windows).",
      "does": "lädt auf deinen Klick das KI-Programm Real-ESRGAN von GitHub und startet es unsichtbar, um die von dir gewählten Bilder zu vergrößern"
+    },
+    "zh": {
+     "description": "批量缩放整个文件夹中的图片和纹理：Alpha 遮罩、16 位、法线贴图和平铺效果保持完好，并可选用 AI 放大（Real-ESRGAN，Windows）。",
+     "does": "在你点击后从 GitHub 下载 AI 程序 Real-ESRGAN，并在后台运行它来放大你选择的图片"
+    },
+    "ja": {
+     "description": "フォルダ内の画像とテクスチャをまとめてリサイズ。アルファマスク、16ビット、ノーマルマップ、タイリングを保ちます。AIによる拡大も選べます（Real-ESRGAN、Windows）。",
+     "does": "クリックするとAIプログラムReal-ESRGANをGitHubからダウンロードし、選んだ画像を拡大するためにバックグラウンドで実行します"
+    },
+    "ko": {
+     "description": "폴더 전체의 이미지와 텍스처 크기를 조정합니다. 알파 마스크, 16비트, 노멀 맵, 타일링이 그대로 유지되며 AI 확대도 선택할 수 있습니다(Real-ESRGAN, Windows).",
+     "does": "클릭하면 GitHub에서 AI 프로그램 Real-ESRGAN을 다운로드하고, 선택한 이미지를 확대하기 위해 백그라운드에서 실행합니다"
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/image-resizer-v1.2.0/image-resizer-1.2.0.scplugin",
-   "size": 17895,
-   "sha256": "c6f8e5bc731e900d549a4bf5caeb04a44da849f866a6ad28066a72a15520f3d2",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/image-resizer-v1.2.1/image-resizer-1.2.1.scplugin",
+   "size": 25085,
+   "sha256": "a8bd9460e32eae40cf0cb2eb0b3caf7f79ba833bc0dee332f34cd7cef2d585c6",
    "review": "official",
-   "updated": 1797074955,
+   "updated": 1798453957,
    "submitter": "sicco0803",
-   "reviewSig": "KaGFPprJlZwd3vnD3B8WY0by6uBrI5afouc5Cho0Bw92EXNpngw7E38r04sa2s6yZRwPKfdT9GLZI3tuxa+TBQ=="
+   "reviewSig": "Rvgh1SXJxoYR9S61eeONE4eDJ7nCF9JA4GvRNTieCgMBshqaKBAhvTZ9Ii4la+2iYg/T+Ind6UqMDvlr/+0EAg=="
   },
   {
    "id": "map-doctor",
    "name": "Map Doctor",
-   "version": "1.3.0",
+   "version": "1.3.1",
    "author": "Siccora Studio",
    "description": "Checks ARK mod maps and mods in the DevKit: textures, creatures, references, Nanite, memory hotspots – with an easy-to-read report.",
    "homepage": "https://launcher.siccora.com",
+   "minLauncher": "1.3.4",
    "permissions": {
     "network": [],
     "secrets": [],
@@ -112,22 +144,35 @@
     "de": {
      "description": "Prüft ARK-Mod-Maps und Mods im DevKit: Texturen, Kreaturen, Referenzen, Nanite, Speicher-Hotspots – mit verständlichem Bericht.",
      "does": "startet den Editor deines ARK-DevKits unsichtbar im Hintergrund, um deine Map/Mod nur lesend zu prüfen, und öffnet die Berichte"
+    },
+    "zh": {
+     "description": "在 DevKit 中检查 ARK 模组地图和模组：纹理、生物、引用、Nanite、内存热点，并生成易懂的报告（英文）。",
+     "does": "在后台启动 ARK DevKit 的编辑器，以只读方式检查你的地图/模组，并打开报告"
+    },
+    "ja": {
+     "description": "ARKのMODマップとMODをDevKitでチェック：テクスチャ、生物、参照、Nanite、メモリの集中箇所。分かりやすいレポート付き（英語）。",
+     "does": "ARK DevKitのエディターをバックグラウンドで起動し、マップ/MODを読み取り専用でチェックして、レポートを開きます"
+    },
+    "ko": {
+     "description": "DevKit에서 ARK 모드 맵과 모드를 검사합니다: 텍스처, 생물, 참조, Nanite, 메모리 집중 구간. 이해하기 쉬운 보고서를 제공합니다(영어).",
+     "does": "ARK DevKit의 에디터를 백그라운드에서 시작해 맵/모드를 읽기 전용으로 검사하고 보고서를 엽니다"
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/map-doctor-v1.3.0/map-doctor-1.3.0.scplugin",
-   "size": 59223,
-   "sha256": "f2dfa247dd0bea4c1fb2f13e504c6b3542d4e146dd2069fcfcbdc6ed4dd0ee51",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/map-doctor-v1.3.1/map-doctor-1.3.1.scplugin",
+   "size": 66123,
+   "sha256": "39301d0ce02389167ab5d8df38643f90637e7b560e32e8baf49f723e8c40608d",
    "review": "official",
-   "updated": 1797239821,
+   "updated": 1798453957,
    "submitter": "sicco0803",
-   "reviewSig": "kKkyNRfo1A5EkdtO+dUy+lG4KRlwj4fb1NwE8SWMv9HqbYGPrnOOzLIR+7LlwUnQG0JTx4+0pdDoHqSYgRmQCw=="
+   "reviewSig": "vSguQS+rTN/My7PTAeHXlvqF+WRKyUGT9WOvBoBnOw6HQon7XdepVDwQUun5Oa398HThRZK1yb8DawKdMg6CAg=="
   },
   {
    "id": "music",
    "name": "Music",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "author": "Siccora Studio",
    "description": "YouTube Music, Spotify, Apple Music and Amazon Music in the launcher – with mini player and media keys. On Linux: YouTube Music only.",
+   "minLauncher": "1.3.4",
    "permissions": {
     "network": [],
     "secrets": [],
@@ -145,24 +190,39 @@
      "name": "Musik",
      "description": "YouTube Music, Spotify, Apple Music und Amazon Music im Launcher – mit Miniplayer und Mediatasten. Unter Linux nur YouTube Music.",
      "does": "zeigt den Webplayer deines Musikdienstes in einem eigenen Browserbereich, getrennt vom Epic-Login. Du meldest dich direkt beim Dienst an."
+    },
+    "zh": {
+     "name": "音乐",
+     "description": "在启动器中使用 YouTube Music、Spotify、Apple Music 和 Amazon Music，支持迷你播放器和媒体键。Linux 上仅支持 YouTube Music。",
+     "does": "在单独的浏览器区域中显示你的音乐服务的网页播放器，与 Epic 登录相互隔离。你直接在该服务登录。"
+    },
+    "ja": {
+     "name": "ミュージック",
+     "description": "YouTube Music、Spotify、Apple Music、Amazon Musicをランチャーで再生。ミニプレーヤーとメディアキーに対応。LinuxではYouTube Musicのみ。",
+     "does": "音楽サービスのWebプレーヤーを、Epicのログインとは分離された専用のブラウザ領域に表示します。ログインはサービスのページで直接行います。"
+    },
+    "ko": {
+     "name": "음악",
+     "description": "런처에서 YouTube Music, Spotify, Apple Music, Amazon Music을 이용하세요. 미니 플레이어와 미디어 키를 지원합니다. Linux에서는 YouTube Music만 지원합니다.",
+     "does": "음악 서비스의 웹 플레이어를 Epic 로그인과 분리된 별도의 브라우저 영역에 표시합니다. 로그인은 해당 서비스에서 직접 합니다."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.1.0/music-1.1.0.scplugin",
-   "size": 19085,
-   "sha256": "dfa397377fd9f90c263b40581040138a1a36928d2fd63398a5df95150130aa5e",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.1.1/music-1.1.1.scplugin",
+   "size": 22588,
+   "sha256": "46cb2cd1bf5a8d3d810c1634a4dc951ce6c3537c4984fe3beb8d0c1a3e3f34cf",
    "review": "official",
-   "updated": 1797165784,
+   "updated": 1798453958,
    "submitter": "sicco0803",
-   "reviewSig": "EboybjCk2/XslxbvVNuD9TQuy1TS5xfBRF8KCezA1/LRgaUAluFw1RD12/Stch+Y+VrpFGhRiUBkFoChePJ9Dg=="
+   "reviewSig": "Bb/2CFI1fpE+Ae83P8ln+vsk7TuLwR0xtnRHz2MkWPK1500lTivSdBnWcjZuYqNi3XDAj8e+LpWjGtYj2uUqBw=="
   },
   {
    "id": "nitrado-control",
    "name": "Nitrado",
-   "version": "2.4.0",
+   "version": "2.4.1",
    "author": "Siccora Studio",
    "description": "Manage Nitrado game servers: controls, settings, mods, players, backups, schedule, files, logs and console – for all games.",
    "homepage": "https://github.com/sicco0803/siccora-launcher",
-   "minLauncher": "1.3.2",
+   "minLauncher": "1.3.4",
    "permissions": {
     "network": [
      "api.nitrado.net",
@@ -191,15 +251,33 @@
      "labels": {
       "token": "Nitrado Long-Life-Token"
      }
+    },
+    "zh": {
+     "description": "管理 Nitrado 游戏服务器：控制、设置、模组、玩家、备份、计划任务、文件、日志和控制台，适用于所有游戏。",
+     "labels": {
+      "token": "Nitrado 长期令牌"
+     }
+    },
+    "ja": {
+     "description": "Nitradoのゲームサーバーを管理：操作、設定、MOD、プレイヤー、バックアップ、スケジュール、ファイル、ログ、コンソール。すべてのゲームに対応。",
+     "labels": {
+      "token": "Nitrado長期トークン"
+     }
+    },
+    "ko": {
+     "description": "Nitrado 게임 서버 관리: 제어, 설정, 모드, 플레이어, 백업, 예약, 파일, 로그, 콘솔. 모든 게임을 지원합니다.",
+     "labels": {
+      "token": "Nitrado 장기 토큰"
+     }
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.4.0/nitrado-control-2.4.0.scplugin",
-   "size": 55543,
-   "sha256": "100e4ba0b7a65f1754c26865f547a3b9d23f7efdfcadceb4b120052cb0a5d24f",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/nitrado-control-v2.4.1/nitrado-control-2.4.1.scplugin",
+   "size": 68049,
+   "sha256": "ab67a96a97f3d71599218c54c1afce50206a5a4147f600e639407abc9c0115b7",
    "review": "official",
-   "updated": 1798019277,
+   "updated": 1798453958,
    "submitter": "sicco0803",
-   "reviewSig": "mKTGj2tp98SwlIqwjZ+hRcGeD4EofzNzss8n/OjaqPMHcClzVs7rrPmX+LqBdPqeFC8JOFAqNuIg5ytV/IeJAA=="
+   "reviewSig": "urbVQj/rB0hguRW5Wuocl5bcyJfvI2FnbO6YHDXFtzknX4EgHtwpx4opleGS3Yd9G5q+13F6ycLX1kR/neYvBw=="
   }
  ],
  "designs": [
