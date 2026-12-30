@@ -305,7 +305,7 @@
   {
    "id": "christmas",
    "name": "Christmas",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "Siccora Studio",
    "description": "Fir green, red ribbon and a warm string of lights.",
    "minLauncher": "1.2.0",
@@ -315,23 +315,23 @@
      "description": "Tannengrün, rotes Geschenkband und eine warme Lichterkette."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.1/christmas-1.0.1.scdesign",
-   "size": 31198,
-   "sha256": "8542604bca16ebc7c96b5aef135e3cf48592207ec1cc1c8d7eaa023b3c8f9b56",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.2/christmas-1.0.2.scdesign",
+   "size": 31306,
+   "sha256": "c5d7955ec46ba632be0e42a951a3e538b4015b5c4eab1fd5724b46b2954d315d",
    "preview": {
-    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.1/christmas-1.0.1.jpg",
-    "size": 82531,
-    "sha256": "69a899ea5c09721e3e136e514230c0a584a3ba0b30b661634f1934db6955bbdb"
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-v1.0.2/christmas-1.0.2.jpg",
+    "size": 80872,
+    "sha256": "5eebe93c3f4cd20e3b1358f5dc7c87521b1ba16eb475eda29b65ea05e91cbc08"
    },
    "review": "official",
-   "updated": 1798621913,
+   "updated": 1798623790,
    "submitter": "sicco0803",
-   "reviewSig": "1J/3mrvKdNJtwpEqzi6cfH+EPTA7uX7fWfBQewD7GLrAXrkWSNIlK8jNqnOjrI/awjmKP0GOgDV6nngHifDCAA=="
+   "reviewSig": "ufdG7jR8TYaH72S20jnB3nAOPW1MTSQYNKHbT+O3kSGNkfoqzxGCk1bI1EuHG8v2mMiVLYV7ZZczBPuiTQhBBA=="
   },
   {
    "id": "christmas-snow",
    "name": "Christmas Snow",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "Siccora Studio",
    "description": "Christmas with falling snow and snow on every edge.",
    "minLauncher": "1.2.0",
@@ -341,18 +341,18 @@
      "description": "Weihnachten mit Schneefall und Schnee auf allen Kanten."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.1/christmas-snow-1.0.1.scdesign",
-   "size": 78074,
-   "sha256": "c2a42a00db567a3c35f76b2397d81c71c4a9b327dd320fd3c790922daf5646d0",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.2/christmas-snow-1.0.2.scdesign",
+   "size": 78187,
+   "sha256": "60c61d70f48843c768a702f642c213d3ae9fbc6349c4e79d889a262f3cb53e2d",
    "preview": {
-    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.1/christmas-snow-1.0.1.jpg",
-    "size": 95306,
-    "sha256": "7b9b0330ea8d0caf3e631571611525e3aa0069c28c1c9fc469c1984069c7136a"
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.christmas-snow-v1.0.2/christmas-snow-1.0.2.jpg",
+    "size": 93963,
+    "sha256": "13aff76e8a6fdc32dc501a8df2d50a9d2964044d7c3d9365e058e121bfbed5fe"
    },
    "review": "official",
-   "updated": 1798622057,
+   "updated": 1798623869,
    "submitter": "sicco0803",
-   "reviewSig": "dOgV9p9NcOVn74zAcvZVL8qzUO1DWv3b0H9rUeZqawI5g9vWdJsSIY3ns1I53XJckV4nFm9a9Z8UV6jt0lCMBQ=="
+   "reviewSig": "K9TH7UmgCoWbL6auq8l5N3ku9bGtN2DTy2CY4BJgkXQdfhsINRpjEowa63Z3T1YJuyYScWPtStZkZM4NTtHiBw=="
   },
   {
    "id": "dark-green",
@@ -436,7 +436,7 @@
   {
    "id": "new-year",
    "name": "New Year",
-   "version": "1.0.1",
+   "version": "1.0.2",
    "author": "Siccora Studio",
    "description": "Midnight over the city, fireworks, confetti and champagne gold.",
    "minLauncher": "1.2.0",
@@ -446,18 +446,18 @@
      "description": "Mitternacht über der Stadt, Feuerwerk, Konfetti und Champagnergold."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.1/new-year-1.0.1.scdesign",
-   "size": 232341,
-   "sha256": "c47cdb4ac855aca306704f76284ff7fcece0f6ca5a78ee26601105cce292eb73",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.2/new-year-1.0.2.scdesign",
+   "size": 232448,
+   "sha256": "efbdb519f34b682c11a68d5b1cbf0853f66d93ed5eab14676b040a3f75d2a07e",
    "preview": {
-    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.1/new-year-1.0.1.jpg",
-    "size": 87721,
-    "sha256": "74b32856135977cb512212c9c5593b6938314489bebdb47dac33a7a7df059006"
+    "url": "https://github.com/sicco0803/siccora-plugins/releases/download/design.new-year-v1.0.2/new-year-1.0.2.jpg",
+    "size": 86494,
+    "sha256": "2a9565831178c65c0eba61892cd0038f9d205a686f46070b11ad88d260a6488b"
    },
    "review": "official",
-   "updated": 1798622057,
+   "updated": 1798623869,
    "submitter": "sicco0803",
-   "reviewSig": "oJ3w6VX+iBDrcfhKD4onb56uUtJ2vyG+BbzIjdfZFQ97dzKlMcx6IBA4MOBkX60WUehH1s2R8vWnl1+Y752rAA=="
+   "reviewSig": "W+BphsmbplmxU931/p9GZ3eLe+7paPUs7aEW8NYduzBT+59qALjqdxIADMJMZYuGzZHxISMJLxI3VCK91JCHBg=="
   },
   {
    "id": "paper-trail",
