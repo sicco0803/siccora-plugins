@@ -169,7 +169,7 @@
   {
    "id": "music",
    "name": "Music",
-   "version": "1.1.1",
+   "version": "1.1.2",
    "author": "Siccora Studio",
    "description": "YouTube Music, Spotify, Apple Music and Amazon Music in the launcher – with mini player and media keys. On Linux: YouTube Music only.",
    "minLauncher": "1.3.4",
@@ -207,13 +207,13 @@
      "does": "음악 서비스의 웹 플레이어를 Epic 로그인과 분리된 별도의 브라우저 영역에 표시합니다. 로그인은 해당 서비스에서 직접 합니다."
     }
    },
-   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.1.1/music-1.1.1.scplugin",
-   "size": 22588,
-   "sha256": "46cb2cd1bf5a8d3d810c1634a4dc951ce6c3537c4984fe3beb8d0c1a3e3f34cf",
+   "url": "https://github.com/sicco0803/siccora-plugins/releases/download/music-v1.1.2/music-1.1.2.scplugin",
+   "size": 23853,
+   "sha256": "2bba0e45ae27626757b55d86d82a3c93e53a3919238cec9b99f67ab3584eff95",
    "review": "official",
-   "updated": 1798453958,
+   "updated": 1798723259,
    "submitter": "sicco0803",
-   "reviewSig": "Bb/2CFI1fpE+Ae83P8ln+vsk7TuLwR0xtnRHz2MkWPK1500lTivSdBnWcjZuYqNi3XDAj8e+LpWjGtYj2uUqBw=="
+   "reviewSig": "p8ejb4ihqMBJ0K1rtvOhE+qsH7z3D6pYqN1V6g0DKh62w2P5nzu8m5RyOWgAv5X2HvIwbTv9bd9PNXS3GmUlBg=="
   },
   {
    "id": "nitrado-control",
